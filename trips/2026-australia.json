@@ -1,0 +1,1175 @@
+{
+  "id": "australia-national-day-2026",
+  "title": "国庆澳洲游",
+  "startDate": "09.25",
+  "endDate": "10.07",
+  "year": 2026,
+  "travellerCount": 2,
+  "route": "墨尔本 → 凯恩斯 → 悉尼",
+  "photo": "assets/photos/australia-sydney-opera-house-harbour-bridge.jpg",
+  "countries": [
+    "澳大利亚"
+  ],
+  "cities": [
+    "墨尔本",
+    "凯恩斯",
+    "悉尼"
+  ],
+  "days": [
+    {
+      "date": "09.25",
+      "number": 1,
+      "city": "出发 / 墨尔本",
+      "shortTitle": "从香港出发，抵达南半球",
+      "title": "香港 → 墨尔本",
+      "summary": "11:20 起飞，22:15 抵达墨尔本。到酒店办理入住后直接休息，留足恢复体力的时间。",
+      "tags": [
+        "国际航班",
+        "抵达日"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "The Victoria Hotel",
+          "address": "215 Little Collins Street, Melbourne VIC 3000",
+          "image": "assets/photos/the-victoria-hotel-melbourne/interior.jpg"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "5:30",
+              "title": "出发",
+              "note": "xal：广州南-香港西九龙，06:32～07:46\nlkq：深圳北-香港西九龙，07:22～07:46"
+            },
+            {
+              "time": "07:46",
+              "title": "到达香港西九龙站",
+              "note": "机场快线2站22分钟，加上步行总时长预计45分钟\n• 记得坐地铁前，打开支付宝，搜“惠出境”，领9折券+红包"
+            },
+            {
+              "time": "11:20",
+              "title": "香港起飞",
+              "note": "香港国际机场T1，国泰航空 CX163\n• 记得退离境税，200港币"
+            },
+            {
+              "time": "22:15",
+              "title": "抵达墨尔本",
+              "note": "落地墨尔本机场T2\n• 打车：22到35分钟，约$52澳元。\n• 公共交通：Melbourne City Express（Terminal 1 -> Southern Cross: Bay 51），换乘Bundoora RMIT（Lonsdale St/Spencer St -> Swanston St/Bourke St），然后步行160米2分钟"
+            },
+            {
+              "time": "深夜",
+              "title": "入住休息",
+              "note": "为次日 City Walk 恢复体力"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "Melbourne City Express的营业时间是从凌晨 4:00 到次日凌晨 1:00，成人单程约 $25.9 澳元，可以通过 SkyBus 官网或其他购票平台购买，也可以在机场的自助售票机购买。\n☀ 注意：自助售票机通常只支持刷卡，不支持现金"
+        }
+      ]
+    },
+    {
+      "date": "09.26",
+      "number": 2,
+      "city": "墨尔本",
+      "shortTitle": "City Walk · 巷弄与河岸",
+      "title": "墨尔本城市 City Walk",
+      "summary": "从酒店出发，串联涂鸦巷、咖啡巷、复古拱廊、市场与图书馆，午后回酒店休息，傍晚再去雅拉河散步、吃晚餐。",
+      "tags": [
+        "城市漫步",
+        "巷弄咖啡",
+        "河岸晚餐"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "The Victoria Hotel",
+          "address": "215 Little Collins Street, Melbourne VIC 3000",
+          "image": "assets/photos/the-victoria-hotel-melbourne/interior.jpg"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "09:00",
+              "title": "酒店出发 · The Victoria Hotel",
+              "note": "从 Little Collins Street 正门出发，带水和舒适步行鞋。"
+            },
+            {
+              "time": "09:10",
+              "title": "① Hosier Lane · 霍西尔涂鸦巷",
+              "note": "拍涂鸦与人物合照，逛至 09:30。\n从酒店步行 450 米，约 6 分钟。"
+            },
+            {
+              "time": "09:35",
+              "title": "② 联邦广场 · 圣保罗教堂外观",
+              "note": "拍广场与教堂外观，逛至 09:50；中午起有 AFL 活动。\n从涂鸦巷步行 260 米，约 4 分钟。"
+            },
+            {
+              "time": "09:55",
+              "title": "③ Flinders Street Station · 弗林德斯街车站",
+              "note": "打卡黄砖立面、钟楼，拍至 10:10，不进站台。\n从广场步行 110 米，约 2 分钟。"
+            },
+            {
+              "time": "10:15",
+              "title": "④ Degraves 咖啡巷 · 早午餐",
+              "note": "Degraves Espresso 早午餐、咖啡，休息至 11:05（含等位，未预订）。\n从车站步行 210 米，约 3 分钟。"
+            },
+            {
+              "time": "11:10",
+              "title": "⑤ Block Arcade · 布洛克拱廊",
+              "note": "经 Centre Place，拍马赛克地面、玻璃顶，逛至 11:30。\n从咖啡巷步行 200 米，约 3 分钟。"
+            },
+            {
+              "time": "11:35",
+              "title": "⑥ Royal Arcade · 皇家拱廊",
+              "note": "经 Block Place，逛复古商铺、看 Gog & Magog 钟，至 11:55。\n从布洛克拱廊步行 180 米，约 3 分钟。"
+            },
+            {
+              "time": "12:20",
+              "title": "⑦ Queen Victoria Market · 维多利亚女王市场",
+              "note": "逛摊位、吃轻午餐，休息至 13:35；周六营业至 16:00。\n从皇家拱廊步行 1.19 公里，约 16 分钟。"
+            },
+            {
+              "time": "13:55",
+              "title": "⑧ State Library Victoria · 州立图书馆",
+              "note": "Swanston St 主入口，参观 Queen’s Hall、阅览区，至 14:45。5、6 层暂闭，出发前复核。\n从市场步行 900 米，约 12 分钟。"
+            },
+            {
+              "time": "14:55",
+              "title": "⑨ Chinatown · 唐人街",
+              "note": "拍 Little Bourke Street 街景、补饮品，逛至 15:15。\n从图书馆步行 490 米，约 7 分钟。"
+            },
+            {
+              "time": "15:30",
+              "title": "⑩ Parliament House · 议会大厦外观",
+              "note": "拍台阶与柱廊外观，至 15:50，不含内部导览。\n从唐人街步行 610 米，约 9 分钟。"
+            },
+            {
+              "time": "16:05",
+              "title": "回酒店休息 · 放下购物袋",
+              "note": "放购物袋、补水休息，17:25 再出发。\n从议会大厦步行 730 米，约 10 分钟。"
+            },
+            {
+              "time": "17:45",
+              "title": "⑪ 雅拉河 · Evan Walker Bridge",
+              "note": "拍河景、天际线，至 18:20；日落约 18:19。\n从酒店步行 820 米，约 11 分钟，经 Elizabeth St 公共地下步道（非地铁）。"
+            },
+            {
+              "time": "18:25",
+              "title": "⑫ Southgate · 河岸晚餐",
+              "note": "河岸选店晚餐，含等位至 19:35，餐厅未预订。\n从观景桥步行 200 米，约 3 分钟。"
+            },
+            {
+              "time": "19:55",
+              "title": "返回 The Victoria Hotel",
+              "note": "19:35 出发，回酒店休息，为翌日自驾留体力。\n从 Southgate 经步行桥、公共地下步道返回，1 公里约 14 分钟。"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "墨尔本当地时间；全程步行约 7.34 公里。步行估时据 9 月 19 日 OSM / FOSSGIS 查询，时间线已留过街与休息缓冲。开放及通行以现场为准。\n03 版路线图（点击放大）",
+          "image": "assets/maps/day2-melbourne-editorial.webp",
+          "imageAlt": "墨尔本 Day 2 旅行杂志版路线图：酒店、涂鸦巷、联邦广场、车站、咖啡巷、拱廊、市场、图书馆、唐人街、议会大厦及雅拉河，含时间线和逐段步行距离"
+        }
+      ]
+    },
+    {
+      "date": "09.27",
+      "number": 3,
+      "city": "大洋路",
+      "shortTitle": "Day 1 · 海岸线自驾",
+      "title": "大洋路 Day 1",
+      "summary": "墨尔本出发，经 Torquay、Bells Beach、Lorne 与 Apollo Bay，傍晚追十二门徒日落。",
+      "tags": [
+        "自驾",
+        "海岸线",
+        "日落"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "Apollo Bay Waterfront Motor Inn",
+          "address": "173 Great Ocean Road, Apollo Bay VIC 3233",
+          "image": "assets/photos/apollo-bay-waterfront-motor-inn/exterior.jpg"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "上午",
+              "title": "墨尔本出发",
+              "note": "前往 Torquay 与 Bells Beach"
+            },
+            {
+              "time": "中午",
+              "title": "Lorne / Apollo Bay",
+              "note": "午餐、补给与海边停留"
+            },
+            {
+              "time": "傍晚",
+              "title": "十二门徒日落",
+              "note": "经 Otway 雨林，抵达 Port Campbell 一带"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "沿途补给点有限，在 Torquay 或 Lorne 及时补水和用餐。"
+        }
+      ]
+    },
+    {
+      "date": "09.28",
+      "number": 4,
+      "city": "大洋路 / 墨尔本",
+      "shortTitle": "Day 2 · 峡谷与返程",
+      "title": "大洋路 Day 2",
+      "summary": "清晨看十二门徒与 Gibson Steps，途经洛克阿德峡谷、The Arch、London Bridge 后返回墨尔本。",
+      "tags": [
+        "自驾",
+        "峡谷",
+        "返程"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "机场附近住宿",
+          "address": "待定 · 墨尔本机场附近"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "清晨",
+              "title": "十二门徒 / Gibson Steps",
+              "note": "避开人流，感受海岸晨光"
+            },
+            {
+              "time": "上午",
+              "title": "洛克阿德峡谷",
+              "note": "The Arch、London Bridge、Bay of Islands"
+            },
+            {
+              "time": "下午",
+              "title": "返回墨尔本",
+              "note": "还车、整理行李并前往机场附近"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "第二天是早班机，今晚务必确认机场交通或凌晨接送。"
+        }
+      ]
+    },
+    {
+      "date": "09.29",
+      "number": 5,
+      "city": "凯恩斯",
+      "shortTitle": "抵达热带海岸",
+      "title": "墨尔本 → 凯恩斯",
+      "summary": "06:25 飞往凯恩斯，09:50 抵达。寄存行李后在 Esplanade、Marina 与夜市轻松适应节奏。",
+      "tags": [
+        "国内航班",
+        "抵达日",
+        "休整"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "DoubleTree by Hilton Hotel Cairns",
+          "address": "121-123 Esplanade, Cairns City QLD 4870 Australia",
+          "image": "assets/photos/doubletree-by-hilton-cairns/exterior.jpg"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "06:25",
+              "title": "墨尔本起飞",
+              "note": "国内航班前往凯恩斯"
+            },
+            {
+              "time": "09:50",
+              "title": "抵达凯恩斯",
+              "note": "前往酒店寄存行李"
+            },
+            {
+              "time": "下午",
+              "title": "海滨轻松漫步",
+              "note": "Esplanade Lagoon、Marina 或夜市"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "这天早起赶机，不建议安排跳伞或出海。"
+        }
+      ]
+    },
+    {
+      "date": "09.30",
+      "number": 6,
+      "city": "凯恩斯",
+      "shortTitle": "Mission Beach 高空体验",
+      "title": "凯恩斯美神滩跳伞",
+      "summary": "前往 Mission Beach 跳伞；预订总价 3250 元，已由 lkq 预付，拍照服务另计。",
+      "tags": [
+        "跳伞",
+        "天气影响",
+        "预订"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "DoubleTree by Hilton Hotel Cairns",
+          "address": "121-123 Esplanade, Cairns City QLD 4870 Australia",
+          "image": "assets/photos/doubletree-by-hilton-cairns/exterior.jpg"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "上午",
+              "title": "前往 Mission Beach",
+              "note": "按供应商集合与接送安排出发"
+            },
+            {
+              "time": "白天",
+              "title": "跳伞体验",
+              "note": "留意天气与现场拍摄加购规则"
+            },
+            {
+              "time": "傍晚",
+              "title": "返回凯恩斯",
+              "note": "休息、补水，避免过度饮酒"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "若天气取消，可将跳伞调整至 10.03。"
+        }
+      ]
+    },
+    {
+      "date": "10.01",
+      "number": 7,
+      "city": "凯恩斯",
+      "shortTitle": "大堡礁一日游",
+      "title": "魔幻丽礁号大堡礁一日游",
+      "summary": "从码头出海，体验外堡礁浮潜、体验潜、玻璃底船或半潜艇，傍晚回到凯恩斯市区。",
+      "tags": [
+        "大堡礁",
+        "出海",
+        "浮潜"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "DoubleTree by Hilton Hotel Cairns",
+          "address": "121-123 Esplanade, Cairns City QLD 4870 Australia",
+          "image": "assets/photos/doubletree-by-hilton-cairns/exterior.jpg"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "早上",
+              "title": "前往码头出海",
+              "note": "携带防晒、晕船药与防水袋"
+            },
+            {
+              "time": "白天",
+              "title": "外堡礁活动",
+              "note": "浮潜 / 体验潜 / 玻璃底船等"
+            },
+            {
+              "time": "傍晚",
+              "title": "返回凯恩斯",
+              "note": "补水、整理当天照片与装备"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "晕船体质提前服药；若可能补跳伞，注意潜水后高空活动间隔。"
+        }
+      ]
+    },
+    {
+      "date": "10.02",
+      "number": 8,
+      "city": "凯恩斯",
+      "shortTitle": "雨林与激流",
+      "title": "凯恩斯漂流",
+      "summary": "塔利河漂流，这条河的难度等级为 4/5，周围环绕着令人叹为观止的世界遗产雨林，漂流将穿过令人惊叹的3级和4级急流。",
+      "tags": [
+        "漂流",
+        "接送",
+        "户外"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "DoubleTree by Hilton Hotel Cairns",
+          "address": "121-123 Esplanade, Cairns City QLD 4870 Australia",
+          "image": "assets/photos/doubletree-by-hilton-cairns/exterior.jpg"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "10:00",
+              "title": "酒店接人",
+              "note": "按趣玩自由接送安排上车"
+            },
+            {
+              "time": "11:00",
+              "title": "出发前往塔利河",
+              "note": "车程约2小时，经过甘蔗农场和雨林小溪"
+            },
+            {
+              "time": "13:00",
+              "title": "抵达塔利河，午餐时间",
+              "note": "将享用简便午餐（自费），而后将在40分钟内抵达塔利峡谷顶部"
+            },
+            {
+              "time": "14:30",
+              "title": "开启漂流",
+              "note": "穿戴装备+漂流安全培训"
+            },
+            {
+              "time": "18:00",
+              "title": "结束漂流",
+              "note": "到终点换衣服，前往费鲁加酒店享用乡村酒吧晚餐"
+            },
+            {
+              "time": "20:00",
+              "title": "返程",
+              "note": "晚餐后驱车返回"
+            },
+            {
+              "time": "22:00",
+              "title": "抵达酒店",
+              "note": "预计抵达酒店时间"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "漂流税 35 AUD/人，需现场支付，准备信用卡或现金；需要在皮筏上穿安全鞋，例如沙鞋，如果不想湿鞋，可以花$租用鞋子；照片套餐需另外购买。"
+        }
+      ]
+    },
+    {
+      "date": "10.03",
+      "number": 9,
+      "city": "凯恩斯 / 悉尼",
+      "shortTitle": "机动休整 · 晚飞悉尼",
+      "title": "凯恩斯 → 悉尼",
+      "summary": "上午预留给跳伞或天气备选，下午取行李前往机场，19:10 飞抵悉尼。",
+      "tags": [
+        "机动日",
+        "国内航班",
+        "晚抵达"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "Meriton Suites Mascot Central",
+          "address": "8 Jackson Drive, Mascot NSW 2020",
+          "image": "assets/photos/meriton-suites-mascot-central/exterior.jpg"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "上午",
+              "title": "机动 / 休整",
+              "note": "作为跳伞天气备选，或市区轻松补给"
+            },
+            {
+              "time": "下午",
+              "title": "前往凯恩斯机场",
+              "note": "取行李、预留充足值机时间"
+            },
+            {
+              "time": "19:10",
+              "title": "飞往悉尼",
+              "note": "22:05 抵达后前往酒店"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "22:05 抵达悉尼后不安排夜间活动，直接入住。"
+        }
+      ]
+    },
+    {
+      "date": "10.04",
+      "number": 10,
+      "city": "悉尼",
+      "shortTitle": "海港观鲸",
+      "title": "悉尼观鲸日",
+      "summary": "从 Circular Quay 搭乘 ORCA 出海观鲸，官方产品 11:00 出发，实付 302.47 澳元。",
+      "tags": [
+        "观鲸",
+        "悉尼港",
+        "出海"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "Meriton Suites Mascot Central",
+          "address": "8 Jackson Drive, Mascot NSW 2020",
+          "image": "assets/photos/meriton-suites-mascot-central/exterior.jpg"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "上午",
+              "title": "前往 Circular Quay",
+              "note": "预留码头确认与登船时间"
+            },
+            {
+              "time": "11:00",
+              "title": "ORCA 观鲸出发",
+              "note": "海上观鲸体验"
+            },
+            {
+              "time": "下午",
+              "title": "海港慢游",
+              "note": "根据体力安排环形码头或市区咖啡"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "出海前不要吃太撑；晕船体质提前服用晕船药。"
+        }
+      ]
+    },
+    {
+      "date": "10.05",
+      "number": 11,
+      "city": "悉尼",
+      "shortTitle": "日出皮划艇与慢时光",
+      "title": "悉尼港日出皮划艇",
+      "summary": "清晨参加悉尼港日出皮划艇，上午回酒店补觉，下午可安排咖啡、购物与海港散步。",
+      "tags": [
+        "皮划艇",
+        "日出",
+        "休整"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "Meriton Suites Mascot Central",
+          "address": "8 Jackson Drive, Mascot NSW 2020",
+          "image": "assets/photos/meriton-suites-mascot-central/exterior.jpg"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "清晨",
+              "title": "日出皮划艇",
+              "note": "集合点以产品安排为准"
+            },
+            {
+              "time": "上午",
+              "title": "回酒店休息",
+              "note": "补眠与整理衣物"
+            },
+            {
+              "time": "下午",
+              "title": "自由活动",
+              "note": "咖啡、购物、海港散步或完全休整"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "带防水袋、速干衣和保暖外套，前一晚尽量早睡。"
+        }
+      ]
+    },
+    {
+      "date": "10.06",
+      "number": 12,
+      "city": "悉尼",
+      "shortTitle": "留白的一天",
+      "title": "悉尼休息 / 机动日",
+      "summary": "睡到自然醒，完成市区补给、购物和整理行李；可选 Bondi、Manly Ferry、QVB 或海港咖啡。",
+      "tags": [
+        "机动日",
+        "购物",
+        "整理行李"
+      ],
+      "blocks": [
+        {
+          "type": "hotel",
+          "name": "Meriton Suites Sydney Airport",
+          "address": "200 Coward St, Mascot NSW 2020"
+        },
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "上午",
+              "title": "自然醒与补给",
+              "note": "整理行李、购买伴手礼"
+            },
+            {
+              "time": "下午",
+              "title": "轻松备选",
+              "note": "Bondi 短途散步 / Manly Ferry / QVB"
+            },
+            {
+              "time": "晚上",
+              "title": "前往机场附近",
+              "note": "确认次日出发时间与证件"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "次日早班国际航班，不建议安排蓝山等远距离项目。"
+        }
+      ]
+    },
+    {
+      "date": "10.07",
+      "number": 13,
+      "city": "悉尼 / 返程",
+      "shortTitle": "带着海风回家",
+      "title": "悉尼 → 香港",
+      "summary": "08:40 从悉尼起飞，15:10 抵达香港。国际航班建议提前至少 3 小时抵达机场。",
+      "tags": [
+        "国际航班",
+        "返程",
+        "收尾"
+      ],
+      "blocks": [
+        {
+          "type": "timeline",
+          "items": [
+            {
+              "time": "清晨",
+              "title": "前往悉尼机场",
+              "note": "预留值机、安检与出境时间"
+            },
+            {
+              "time": "08:40",
+              "title": "悉尼起飞",
+              "note": "国际航班返程"
+            },
+            {
+              "time": "15:10",
+              "title": "抵达香港",
+              "note": "国庆澳洲游圆满收尾"
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "text": "护照、签证、航班订单与退税材料提前放在随身包。"
+        }
+      ]
+    }
+  ],
+  "expenses": [
+    {
+      "id": "accommodation",
+      "name": "住宿",
+      "color": "#ba6e48",
+      "icon": "assets/icons/expense-stay-transparent-v1.png",
+      "details": [
+        {
+          "title": "墨尔本",
+          "note": "The Victoria Hotel · 2晚",
+          "amount": 2348
+        },
+        {
+          "title": "阿波罗湾",
+          "note": "Apollo Bay Waterfront Motor Inn · 1晚",
+          "amount": 975.98
+        },
+        {
+          "title": "凯恩斯",
+          "note": "DoubleTree by Hilton Hotel Cairns · 4晚 · 金卡会员 35",
+          "amount": 5571.93
+        },
+        {
+          "title": "悉尼",
+          "note": "Meriton Suites Mascot Central · 3晚",
+          "amount": 4022.14
+        },
+        {
+          "title": "悉尼",
+          "note": "Meriton Suites Sydney Airport · 1晚",
+          "amount": 897.53
+        }
+      ]
+    },
+    {
+      "id": "transport",
+      "name": "交通",
+      "color": "#375342",
+      "icon": "assets/icons/expense-transport-transparent-v1.png",
+      "details": [
+        {
+          "title": "机票",
+          "note": "往返机票和澳洲境内机票",
+          "amount": 9368,
+          "quantity": 2,
+          "suffix": "/人"
+        },
+        {
+          "title": "租车",
+          "note": "租车两天+保险+加油",
+          "amount": 1942.54
+        },
+        {
+          "title": "打车",
+          "note": "Uber、国际版滴滴",
+          "amount": 1279.64
+        },
+        {
+          "title": "香港机场快线",
+          "note": "4人团体价",
+          "amount": 216
+        }
+      ]
+    },
+    {
+      "id": "activities",
+      "name": "活动项目",
+      "color": "#c49538",
+      "icon": "assets/icons/expense-ticket-transparent-v1.png",
+      "details": [
+        {
+          "title": "凯恩斯跳伞",
+          "note": "携程预订 · 视频&照片 1703.35",
+          "amount": 4953.35
+        },
+        {
+          "title": "魔幻丽礁号",
+          "note": "趣玩预订 · 租大疆Action4 417.65",
+          "amount": 3161.65
+        },
+        {
+          "title": "塔利河漂流",
+          "note": "趣玩预订 · 漂流税&照片 479",
+          "amount": 2552
+        },
+        {
+          "title": "悉尼观鲸",
+          "note": "Ocean Extreme官网预订",
+          "amount": 1436.61
+        },
+        {
+          "title": "日出皮划艇",
+          "note": "Ozpaddle Sydney官网预订",
+          "amount": 1529.96
+        },
+        {
+          "title": "悉尼歌剧院30分钟导览游",
+          "note": "飞猪预订",
+          "amount": 309.68
+        }
+      ]
+    },
+    {
+      "id": "food",
+      "name": "美食",
+      "color": "#f0cf98",
+      "icon": "assets/icons/expense-food-transparent-v1.png",
+      "details": [
+        {
+          "title": "便利店",
+          "amount": 358.73
+        },
+        {
+          "title": "Cafe Victoria",
+          "amount": 311.86
+        },
+        {
+          "title": "Coco Cafe & Restaurant",
+          "amount": 591.37
+        },
+        {
+          "title": "SHELTER CAFE Apollo Bay",
+          "amount": 308.74
+        },
+        {
+          "title": "IMM THAI CAFE",
+          "amount": 266.23
+        },
+        {
+          "title": "THE CROC BAR",
+          "amount": 221.82
+        },
+        {
+          "title": "Yo-Phoria",
+          "amount": 64
+        },
+        {
+          "title": "Laundro Lounge",
+          "amount": 170.07
+        },
+        {
+          "title": "Noodle Party",
+          "amount": 286.84
+        },
+        {
+          "title": "Sweet Tea",
+          "amount": 80.24
+        },
+        {
+          "title": "PHO VIET",
+          "amount": 402.92
+        },
+        {
+          "title": "Nicholas Seafood",
+          "amount": 842.11
+        },
+        {
+          "title": "The brothers cafe",
+          "amount": 365.29
+        },
+        {
+          "title": "HINATAYA",
+          "amount": 230.27
+        },
+        {
+          "title": "GYUNIKU BUFFTE",
+          "amount": 551.8
+        }
+      ]
+    },
+    {
+      "id": "shopping",
+      "name": "购物",
+      "color": "#c8bd83",
+      "icon": "assets/icons/expense-shopping-transparent-v1.png",
+      "details": [
+        {
+          "title": "woolworths",
+          "amount": 601.96
+        },
+        {
+          "title": "洗发水",
+          "amount": 177.95
+        },
+        {
+          "title": "阿波罗湾咖啡",
+          "amount": 349.66
+        },
+        {
+          "title": "晕车药",
+          "amount": 51.87
+        },
+        {
+          "title": "kit",
+          "amount": 598.83
+        },
+        {
+          "title": "herbsofgold钙片",
+          "amount": 1005,
+          "quantity": 2,
+          "suffix": "/人"
+        }
+      ]
+    }
+  ],
+  "companion": {
+    "groups": [
+      {
+        "id": "transport",
+        "name": "大交通",
+        "en": "TRANSPORT",
+        "note": "高铁 · 航班 · 往返",
+        "type": "major-transport",
+        "items": [
+          {
+            "date": "9.25",
+            "time": "06:32/07:22～07:46",
+            "service": "G6501",
+            "route": "广州南/深圳北～香港西九龙"
+          },
+          {
+            "date": "9.25",
+            "time": "11:20～22:15",
+            "service": "国泰航空 CX163",
+            "route": "香港国际机场T1～墨尔本机场T2"
+          },
+          {
+            "date": "9.29",
+            "time": "06:25～09:50",
+            "service": "维珍澳洲航空 VA1291",
+            "route": "墨尔本图拉马莱恩机场T3～凯恩斯机场T2"
+          },
+          {
+            "date": "10.3",
+            "time": "19:15～22:10",
+            "service": "维珍澳洲航空 VA1428",
+            "route": "凯恩斯机场T2～悉尼金斯福德史密斯机场T2"
+          },
+          {
+            "date": "10.7",
+            "time": "08:40～15:10",
+            "service": "国泰航空 CX110",
+            "route": "悉尼金斯福德史密斯机场T1～香港国际机场T1"
+          },
+          {
+            "date": "10.7",
+            "time": "19:00～19:18/20:00",
+            "service": "G6514",
+            "route": "香港西九龙～深圳北/广州南"
+          }
+        ]
+      },
+      {
+        "id": "stay",
+        "name": "酒店",
+        "en": "HOTELS",
+        "note": "入住时间 · 酒店地址",
+        "type": "stays"
+      },
+      {
+        "id": "documents",
+        "name": "证件资料",
+        "en": "DOCUMENTS",
+        "note": "证件 · 纸质备份",
+        "type": "checklist",
+        "items": [
+          {
+            "id": "documents-1",
+            "title": "护照"
+          },
+          {
+            "id": "documents-2",
+            "title": "身份证"
+          },
+          {
+            "id": "documents-3",
+            "title": "港澳通行证"
+          },
+          {
+            "id": "documents-4",
+            "title": "签证（电子版、纸质版）"
+          },
+          {
+            "id": "documents-5",
+            "title": "驾照及国际翻译件"
+          },
+          {
+            "id": "documents-6",
+            "title": "机酒、行程单的纸质版"
+          }
+        ]
+      },
+      {
+        "id": "electronics",
+        "name": "电子产品",
+        "en": "ELECTRONICS",
+        "note": "充电 · 通讯 · 电器",
+        "type": "checklist",
+        "items": [
+          {
+            "id": "electronics-1",
+            "title": "充电器"
+          },
+          {
+            "id": "electronics-2",
+            "title": "充电宝"
+          },
+          {
+            "id": "electronics-3",
+            "title": "转换头"
+          },
+          {
+            "id": "electronics-4",
+            "title": "电话卡"
+          },
+          {
+            "id": "electronics-5",
+            "title": "笔记本"
+          },
+          {
+            "id": "electronics-6",
+            "title": "吹风机"
+          }
+        ]
+      },
+      {
+        "id": "daily",
+        "name": "日用品",
+        "en": "DAILY ESSENTIALS",
+        "note": "洗护 · 护肤 · 彩妆",
+        "type": "checklist",
+        "items": [
+          {
+            "id": "daily-1",
+            "title": "洗发水、护发素（澳洲落地买）"
+          },
+          {
+            "id": "daily-2",
+            "title": "牙刷、牙膏"
+          },
+          {
+            "id": "daily-3",
+            "title": "洗脸巾"
+          },
+          {
+            "id": "daily-4",
+            "title": "一次性浴巾、内裤、袜子"
+          },
+          {
+            "id": "daily-5",
+            "title": "卸妆油/膏"
+          },
+          {
+            "id": "daily-6",
+            "title": "洗面奶"
+          },
+          {
+            "id": "daily-7",
+            "title": "水、精华、面霜"
+          },
+          {
+            "id": "daily-8",
+            "title": "防晒"
+          },
+          {
+            "id": "daily-9",
+            "title": "气垫/粉底液"
+          },
+          {
+            "id": "daily-10",
+            "title": "彩妆"
+          },
+          {
+            "id": "daily-11",
+            "title": "定妆"
+          },
+          {
+            "id": "daily-12",
+            "title": "面膜"
+          },
+          {
+            "id": "daily-13",
+            "title": "身体乳"
+          }
+        ]
+      },
+      {
+        "id": "medicine",
+        "name": "药品",
+        "en": "MEDICINE",
+        "note": "随身药品",
+        "type": "checklist",
+        "items": [
+          {
+            "id": "medicine-1",
+            "title": "晕车晕船药"
+          },
+          {
+            "id": "medicine-2",
+            "title": "感冒药"
+          },
+          {
+            "id": "medicine-3",
+            "title": "止泻药"
+          },
+          {
+            "id": "medicine-4",
+            "title": "过敏药"
+          },
+          {
+            "id": "medicine-5",
+            "title": "消食片"
+          },
+          {
+            "id": "medicine-6",
+            "title": "避孕药"
+          },
+          {
+            "id": "medicine-7",
+            "title": "驱虫药"
+          }
+        ]
+      },
+      {
+        "id": "clothes",
+        "name": "衣服",
+        "en": "CLOTHING",
+        "note": "鞋履 · 外套",
+        "type": "checklist",
+        "items": [
+          {
+            "id": "clothes-1",
+            "title": "运动鞋"
+          },
+          {
+            "id": "clothes-2",
+            "title": "洞洞鞋"
+          },
+          {
+            "id": "clothes-3",
+            "title": "冲锋衣（带内胆）"
+          }
+        ]
+      }
+    ]
+  },
+  "guides": [
+    {
+      "id": "prep",
+      "title": "行前准备",
+      "subtitle": "证件、物品、签证等清单，\n出发前做好充足准备。",
+      "details": [
+        "护照、澳签、返程机票和酒店订单提前存好电子版。",
+        "大洋路自驾准备中国驾照原件与 NAATI 英文翻译件。",
+        "携带澳标转换头、防晒用品、薄外套和常用药品。"
+      ],
+      "icon": "assets/icons/prep-card-icon-transparent-v1.png",
+      "image": "assets/illustrations/prep-card-illustration-transparent-v1.jpg",
+      "theme": "guide-prep"
+    },
+    {
+      "id": "transport",
+      "title": "交通指南",
+      "subtitle": "飞机、火车、地铁，\n轻松搞定当地交通。",
+      "details": [
+        "国际及澳洲境内航班建议提前完成线上值机并预留托运行李时间。",
+        "大洋路路段较长，取车时检查保险、油量和还车规则。",
+        "墨尔本、凯恩斯与悉尼机场往返酒店的路线可提前收藏。"
+      ],
+      "icon": "assets/icons/transport-card-icon-transparent-v1.png",
+      "image": "assets/illustrations/transport-card-illustration-transparent-v1.jpg",
+      "theme": "guide-transport"
+    },
+    {
+      "id": "food",
+      "title": "美食推荐",
+      "subtitle": "当地特色美食盘点，\n不负每一餐好时光。",
+      "details": [
+        "墨尔本可安排市场早餐、巷弄咖啡与河岸餐厅。",
+        "凯恩斯 Marina 和夜市适合出海或活动结束后的轻松晚餐。",
+        "悉尼可结合海港行程安排咖啡、早午餐与海鲜。"
+      ],
+      "icon": "assets/icons/food-card-icon-transparent-v1.png",
+      "image": "assets/illustrations/australia-food-cluster-transparent-v1.jpg",
+      "theme": "guide-food"
+    }
+  ]
+}

@@ -5,110 +5,44 @@
 
 ## 技术选型
 
-纯静态站点，**没有任何构建步骤**：不用 npm、不用打包工具、不用框架。三个文件撑起整个应用：
+纯静态站点，**没有构建步骤、没有框架**。内容是 `trips/*.json`，代码是浏览器原生 ES 模块（`js/main.js` 为入口）。因为要用 `fetch` 读数据，本地预览必须起 HTTP 服务器。
 
-- `index.html` — 唯一的 HTML 页面，只有一个 `<div id="app">` 挂载点
-- `js/data.js` — 所有旅行数据 + 几个数据加工函数
-- `js/app.js` — 一个 IIFE，负责渲染和交互，运行时把 HTML 字符串塞进 `#app`
+## 增减内容（只改 JSON）
 
-`css/style.css` 是唯一的样式文件，没有 CSS 预处理器。
+**新增一趟旅行**：在 `trips/` 复制一个 JSON 改内容（`id` 要唯一），把文件名（不带 `.json`）写进 `trips/index.json`。足迹页的国家、城市、次数、天数会自动计算。
 
-这个选型是有意为之：内容更新频率远高于功能迭代（加一趟新旅行、改几个字），保持"改完文件直接刷新就能看到效果"比引入构建链更重要。除非未来页面/交互复杂度显著上升，不建议引入框架或构建工具。
+**一趟旅行的字段**：`id / title / startDate / endDate / year / travellerCount / route / photo / countries / cities`，外加：
+
+- `days[]` — `date / number / city / shortTitle / title / summary / tags / blocks`
+- `expenses[]` — 花销类目：`id / name / color / details[]`（`title / note / amount / quantity / suffix`）
+- `companion.groups[]` — 随行页的文件夹
+- `guides[]` — 旧攻略内容，目前页面未使用
+
+**行程积木 `days[].blocks`**：按数组顺序显示，删掉一项就不显示。
+
+| type | 字段 |
+| --- | --- |
+| `hotel` | `name`、`address`（没有住宿就不写这块） |
+| `timeline` | `items[]`：`time / title / note` |
+| `note` | `text`，可选 `image`、`imageAlt` |
+
+**随行文件夹 `companion.groups[]`**：都有 `id / name / en / note / type`。
+
+| type | 内容 |
+| --- | --- |
+| `major-transport` | `items[]`：`date / time / service / route` |
+| `stays` | 从每天的 `hotel` 积木自动汇总 |
+| `checklist` | `items[]`：`id / title / note`；可选 `reference`（`stays`、`travel-days`、`notes`） |
+
+清单进度按 `items[].id` 存在浏览器里，改 id 会丢失勾选。
+
+## 新增一种积木
+
+在 `js/blocks/` 写一个 `render*(block)` 函数返回 HTML，在 `js/blocks/index.js` 的 `BLOCKS` 里登记。
 
 ## 运行时架构
 
-`js/app.js` 是一个自执行函数，核心是「单一全局 state + 每次状态变化后整页重渲染」，没有虚拟 DOM、没有局部更新：
-
-```js
-const state = {
-  activeTab: 'footprints',   // 当前 Tab：footprints / itinerary / spending / guide
-  tripIndex: 0,               // 当前旅行在 trips 数组里的下标
-  dayIndex: 0,                 // 「行程」页当前选中的天
-  activeExpenseId: '',         // 「花销」页展开的类目 id（打孔卡片）
-  activeGuideId: ''            // 「攻略」页展开的卡片 id
-};
-```
-
-任何交互（切 Tab、翻页、展开卡片……）都是「改 `state` 的某个字段 → 调用 `render()`」。`render()` 根据 `state.activeTab` 选择对应的 `render*()` 函数拼出整页 HTML 字符串，整体替换 `root.innerHTML`。这意味着：
-
-- 每次点击后，整个 `#app` 都会被重新渲染（不是只更新变化的部分）。当前内容量下这个开销可以忽略，但如果以后页面变得很重（比如加大量图片/长列表），要留意这一点。
-- 所有事件监听只在 `root` 上挂了**一个**委托监听器（事件委托），靠元素的 `data-action` 属性分发：
-
-```js
-root.addEventListener('click', (e) => {
-  const target = e.target.closest('[data-action]');
-  if (!target) return;
-  const action = target.dataset.action;
-  if (action === 'switch-tab') { ... }
-  else if (action === 'select-day') { ... }
-  // ...
-});
-```
-
-**新增一个可点击交互的套路**：在渲染函数里给元素加 `data-action="xxx"`（需要的话再加 `data-xxx` 传参），然后在 `root.addEventListener('click', ...)` 里加一个 `else if (action === 'xxx') { ... render(); }` 分支。不要单独给某个元素再挂一个新的 `addEventListener`，否则会破坏「只有一个委托监听器」的一致性，而且动态渲染出来的新元素也监听不到。
-
-现有 `data-action` 一览：
-
-| data-action | 触发位置 | 作用 |
-| --- | --- | --- |
-| `switch-tab` | 顶部导航 | 切换 `state.activeTab` |
-| `open-trip` | 足迹页旅程卡片 | 切换旅行并跳到「行程」页 |
-| `select-day` | 行程页日期轴 | 切换 `state.dayIndex` |
-| `date-prev` / `date-next` | 行程页左右箭头 | `dayIndex` ±1 |
-| `toggle-expense` | 花销页打孔卡片 | 展开/收起某个花销类目 |
-| `toggle-guide` | 攻略页卡片 | 展开/收起某个攻略卡片 |
-| `show-stat` | 足迹页统计印章 | 弹出统计详情弹窗 |
-| `open-trip-picker` | 行程/花销/攻略页标题 | 弹出「切换旅程」弹窗 |
-| `open-photo` | 足迹页胶片照片 | 打开大图 lightbox |
-
-弹窗（`openModal`）和图片 lightbox（`openPhotoLightbox`）不走 `state` + `render()` 这套，是直接 `document.body.appendChild` 一个 overlay 元素，点击背景或关闭按钮时 `overlay.remove()`。这是唯一的例外，因为弹窗内容和主页面状态无关，没必要为此触发整页重渲染。
-
-## 数据层（`js/data.js`）
-
-### 结构
-
-```
-trip (国庆澳洲游) ─┬─ days: [...]                同一个数组按 trip 分组
-graduationTrip ─────┤
-                     └─ trips = [trip, graduationTrip]   所有旅行的列表，顺序即足迹页展示顺序
-
-expenseDefinitionsByTrip = { [trip.id]: [...], [graduationTrip.id]: [...] }
-guidesByTrip             = { [trip.id]: [...], [graduationTrip.id]: [...] }
-footprintStats           = [...]   足迹页顶部的统计印章（国家数/城市数/次数/天数）
-```
-
-`trips` 数组里每一项是一趟旅行：`id / title / startDate / endDate / year / travellerCount / route / photo / days`。`days` 是这趟旅行每一天的详细行程（时间线、住宿、tags、reminder）。
-
-### 数据加工函数
-
-这几个函数在 `data.js` 里，`app.js` 渲染时直接调用，不做数据缓存（每次 `render()` 都会重新算一遍，量级很小所以没关系）：
-
-- `calculateTripDuration(start, end, year)` — 算「N 天 N-1 晚」
-- `formatExpenseAmount(value)` — 金额格式化，整数不带小数点，有小数保留两位（不加千分位逗号，是刻意保持和站内其它数字一致的选择）
-- `buildExpenseSummary(definitions, travellers)` — 花销页的核心计算：把 `expenseDefinitionsByTrip[tripId]`（原始类目+明细）算成总额、人均、每个类目的占比 `width`（用于花销页打孔卡片的「占比 X%」）
-- `prepareDays(tripDays)` — 给每天的数据补 `index`（数组下标）和 `dayLabel`（两位数字符串）
-
-### 新增一趟旅行
-
-1. 复制一份 `trip` 对象结构（含 `days` 数组）和对应的 `expenseDefinitions`、`guides`
-2. 加进 `trips` 数组、`expenseDefinitionsByTrip`、`guidesByTrip`
-3. 更新 `footprintStats` 里的国家/城市/次数/天数统计
-4. 旅行封面图、每日住宿图、攻略配图等，按 CLAUDE.md 规则先转 WebP 再放进 `assets/`
-
-不需要碰 `app.js`——只要数据结构符合现有字段，四个页面的渲染逻辑会自动跑通。
-
-## 渲染层（`js/app.js`）
-
-四个 Tab 对应四个顶层渲染函数，彼此独立，互不调用（除了「行程」页内部复用了 `renderDayRail()`）：
-
-| 函数 | 对应 Tab | 说明 |
-| --- | --- | --- |
-| `renderFootprints()` | 足迹 | 胶片墙（真实旅行照片）+ 统计印章 + 按年份分组的时间轴 |
-| `renderItinerary()` | 行程 | 日期轴 + 总览卡（撕边）+ 住宿卡（无住宿则不渲染）+ 今日安排时间轴 + reminder |
-| `renderSpending()` | 花销 | 账本主卡（总额）+ 打孔卡片索引（每个花销类目一张，点击展开明细） |
-| `renderGuide()` | 攻略 | 三张可展开卡片（当前是行前准备/交通指南/美食推荐，见下方「待办」） |
-
-`renderNav()` 渲染顶部导航，每次 `render()` 都会重新拼一份（包括 Tab 高亮状态）。
+单一 `state`（`js/state.js`）+ 状态变化后整页重渲染（`main.js` 的 `render()`）。点击事件只在 `root` 上委托一次，按 `data-action` 分发；新增交互时在元素上加 `data-action`，再到 `main.js` 加分支。弹窗和看图（`js/ui/overlays.js`）直接挂在 `body` 上，不走 `render()`。
 
 ## 样式约定（`css/style.css`）
 
@@ -160,4 +94,4 @@ class 名前缀基本对应所在页面：`scr-*`（大部分共享/行程页）
 ## 待办 / 已知未完成事项
 
 - 「攻略」页（`renderGuide()`）目前内容固定是「行前准备 / 交通指南 / 美食推荐」三张卡片，视觉和内容都比较单薄，已经过多轮设计探索但还没定稿，暂缓。
-- `js/data.js` 里 guide 数据的 `image`（插画大图）字段目前没有被 `renderGuide()` 使用，是完全没用上的素材，攻略页重做时可以考虑利用起来。
+- `trips/*.json` 里 `guides` 的 `image`（插画大图）字段目前没有被 `renderGuide()` 使用，是完全没用上的素材，攻略页重做时可以考虑利用起来。

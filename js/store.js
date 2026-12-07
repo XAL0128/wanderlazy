@@ -1,0 +1,117 @@
+// 数据层：从 trips/ 读取每趟旅行，并提供所有页面共用的计算。
+// 新增旅行：在 trips/ 加一个 JSON，再把文件名写进 trips/index.json。
+import { state } from './state.js';
+
+export const trips = [];
+
+async function loadJson(path) {
+  const response = await fetch(path, { cache: 'no-cache' });
+  if (!response.ok) throw new Error(`${path} 读取失败（${response.status}）`);
+  try { return await response.json(); }
+  catch (error) { throw new Error(`${path} 格式有误：${error.message}`); }
+}
+
+export async function loadTrips() {
+  const index = await loadJson('trips/index.json');
+  const loaded = await Promise.all(index.trips.map((name) => loadJson(`trips/${name}.json`)));
+  trips.push(...loaded.map((trip) => {
+    trip.duration = calculateTripDuration(trip.startDate, trip.endDate, trip.year);
+    prepareDays(trip.days);
+    return trip;
+  }));
+}
+
+export function currentTrip() {
+  return trips[state.tripIndex];
+}
+
+function calculateTripDuration(startDate, endDate, year) {
+  const toUtcDate = (monthDay) => {
+    const [month, day] = monthDay.split('.').map(Number);
+    return Date.UTC(year, month - 1, day);
+  };
+  const dayCount = Math.round((toUtcDate(endDate) - toUtcDate(startDate)) / 86400000) + 1;
+  return `${dayCount}天${Math.max(dayCount - 1, 0)}晚`;
+}
+
+function prepareDays(tripDays) {
+  tripDays.forEach((day, index) => {
+    day.index = index;
+    day.dayLabel = String(day.number).padStart(2, '0');
+    day.dateCity = day.city.split(' / ').pop();
+  });
+  return tripDays;
+}
+
+export function formatExpenseAmount(value) {
+  const cents = Math.round((Number(value) + Number.EPSILON) * 100);
+  const integer = Math.floor(cents / 100);
+  const decimal = String(cents % 100).padStart(2, '0');
+  return decimal === '00' ? String(integer) : `${integer}.${decimal}`;
+}
+
+export function buildExpenseSummary(definitions, travellers) {
+  const expensesWithTotals = definitions.map((category) => {
+    const details = category.details.map((detail) => {
+      const quantity = detail.quantity || 1;
+      return Object.assign({}, detail, {
+        amountLabel: detail.amount ? `${formatExpenseAmount(detail.amount)}${detail.suffix || ''}` : '',
+        pending: !detail.amount,
+        total: (detail.amount || 0) * quantity
+      });
+    });
+    const total = details.reduce((sum, detail) => sum + detail.total, 0);
+    return Object.assign({}, category, { details, total });
+  });
+  const total = expensesWithTotals.reduce((sum, category) => sum + category.total, 0);
+  const pending = total === 0;
+  return {
+    total: pending ? '' : formatExpenseAmount(total),
+    perPerson: pending ? '' : formatExpenseAmount(total / travellers),
+    pending,
+    expenses: expensesWithTotals.map((category) => Object.assign({}, category, {
+      amountLabel: category.total ? formatExpenseAmount(category.total) : '',
+      pending: !category.total,
+      width: total ? Math.max(4, Math.round(category.total / total * 100)) : 0
+    }))
+  };
+}
+
+// 足迹页统计全部由旅行数据自动算出。
+export function footprintStats() {
+  const unique = (key) => [...new Set(trips.flatMap((trip) => trip[key] || []))];
+  const countries = unique('countries');
+  const cities = unique('cities');
+  const dayCount = trips.reduce((sum, trip) => sum + trip.days.length, 0);
+  return [
+    { id: 'countries', value: countries.length, label: '国家/地区', detail: countries.join('\n') },
+    { id: 'cities', value: cities.length, label: '座城市', detail: trips.map((trip) => (trip.cities || []).join('、')).filter(Boolean).join('\n') },
+    { id: 'trips', value: trips.length, label: '次旅行' },
+    { id: 'days', value: dayCount, label: '天数' }
+  ];
+}
+
+export function hotelOf(day) {
+  return day.blocks.find((block) => block.type === 'hotel');
+}
+
+export function hasHotelAddress(hotel) {
+  return Boolean(hotel && hotel.name && hotel.address && !/待定|待补充|旅程结束/.test(hotel.address));
+}
+
+// 连续入住同一家酒店合并成一次。
+export function staysFor(trip) {
+  const stays = [];
+  trip.days.forEach((day, index) => {
+    const hotel = hotelOf(day);
+    if (!hasHotelAddress(hotel)) return;
+    const previous = stays[stays.length - 1];
+    const checkOut = trip.days[index + 1] ? trip.days[index + 1].date : trip.endDate;
+    if (previous && previous.hotel === hotel.name && previous.hotelAddress === hotel.address && previous.lastIndex === index - 1) {
+      previous.lastDate = day.date;
+      previous.lastIndex = index;
+      previous.checkOut = checkOut;
+    } else stays.push({ hotel: hotel.name, hotelAddress: hotel.address, date: day.date, dateCity: day.dateCity, index, checkIn: day.date, checkOut, lastDate: day.date, lastIndex: index });
+  });
+  return stays;
+}

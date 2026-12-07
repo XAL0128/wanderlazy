@@ -5,7 +5,7 @@
 ## 预览
 
 - 线上：[xal0128.github.io/wanderlazy](https://xal0128.github.io/wanderlazy/)
-- 本地：直接用浏览器打开 `index.html`，或起一个静态服务器
+- 本地：起一个静态服务器（页面要读取 JSON，直接双击 `index.html` 打不开数据）
 
   ```bash
   python3 -m http.server 8000
@@ -13,13 +13,14 @@
 
 ## 目录结构
 
-- `index.html` — 页面结构
+- `trips/` — 旅行内容，一趟旅行一个 JSON；`index.json` 决定展示顺序
+- `js/blocks/` — 行程页的积木（住宿、时间线、便签）
+- `js/pages/` — 足迹、行程、花销、随行四个页面
+- `js/main.js`、`store.js`、`state.js`、`ui/` — 入口、数据读取、页面状态、弹窗等通用件
 - `css/style.css` — 样式（拼贴手账风格：宝丽来照片、胶带、图钉、笔记本纸质感）
-- `js/data.js` — 旅行数据（新增行程改这里）
-- `js/app.js` — 渲染与交互逻辑
 - `assets/` — 图片、图标与自托管字体
 
-技术架构和维护细节见 [architecture.md](architecture.md)。
+内容怎么增减、技术架构见 [architecture.md](architecture.md)。
 
 ## 配色
 
