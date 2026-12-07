@@ -110,14 +110,14 @@ export function staysFor(trip) {
   const stays = [];
   trip.days.forEach((day, index) => {
     const hotel = hotelOf(day);
-    if (!hasHotelAddress(hotel)) return;
+    if (!hotel) return;
     const previous = stays[stays.length - 1];
     const checkOut = trip.days[index + 1] ? trip.days[index + 1].date : trip.endDate;
     if (previous && previous.hotel === hotel.name && previous.hotelAddress === hotel.address && previous.lastIndex === index - 1) {
       previous.lastDate = day.date;
       previous.lastIndex = index;
       previous.checkOut = checkOut;
-    } else stays.push({ hotel: hotel.name, hotelAddress: hotel.address, date: day.date, dateCity: day.dateCity, index, checkIn: day.date, checkOut, lastDate: day.date, lastIndex: index });
+    } else stays.push({ hotel: hotel.name, hotelAddress: hotel.address, date: day.date, dateCity: day.dateCity, index, pending: !hasHotelAddress(hotel), checkIn: day.date, checkOut, lastDate: day.date, lastIndex: index });
   });
   return stays;
 }

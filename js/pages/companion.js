@@ -73,7 +73,7 @@ function renderCompanionInfo(group) {
     ${group.items.map((item) => `<li><span class="comp-info-dot" aria-hidden="true">•</span><div><span class="comp-info-meta num">${esc(item.date)} · ${esc(item.time)}</span><p><b>${esc(item.service)}</b>，${esc(item.route)}</p></div></li>`).join('')}
   </ul>`;
   return `<ul class="comp-info-list comp-stay-list">
-    ${group.items.map((stay) => `<li><span class="comp-info-dot" aria-hidden="true">•</span><div class="comp-info-hotel"><span class="comp-info-meta num">${esc(stay.checkIn)}～${esc(stay.checkOut)} · ${stay.lastIndex - stay.index + 1}晚</span><b>${copyable(stay.hotel, '酒店名称')}</b><p>${copyable(stay.hotelAddress, '地址')}</p></div></li>`).join('')}
+    ${group.items.map((stay) => `<li><span class="comp-info-dot" aria-hidden="true">•</span><div class="comp-info-hotel"><span class="comp-info-meta num">${esc(stay.checkIn)}～${esc(stay.checkOut)} · ${stay.lastIndex - stay.index + 1}晚${stay.pending ? ' · <em class="comp-stay-pending">待定</em>' : ''}</span><b>${stay.pending ? esc(stay.hotel) : copyable(stay.hotel, '酒店名称')}</b><p>${stay.pending ? esc(stay.hotelAddress.replace(/^待定\s*·\s*/, '')) : copyable(stay.hotelAddress, '地址')}</p></div></li>`).join('')}
   </ul>`;
 }
 

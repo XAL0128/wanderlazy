@@ -249,6 +249,7 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .comp-info-list li:first-child { padding-top: 0; }
 .comp-info-list li:last-child { padding-bottom: 0; border-bottom: 0; }
 .comp-info-dot { color: var(--folder-color); font-size: 17px; line-height: 1.2; }
+.comp-stay-pending { color: var(--red); font-style: normal; }
 .comp-info-meta { display: block; color: var(--folder-color); font-size: 11px; line-height: 1.6; margin-bottom: 3px; }
 .comp-info-list b { display: block; font-size: 14px; line-height: 1.55; }
 .comp-info-list p { color: var(--muted); font-size: 12px; line-height: 1.7; margin: 3px 0 0; overflow-wrap: anywhere; }
