@@ -38,6 +38,16 @@
 
 GitHub Pages 让浏览器缓存文件约 10 分钟。**改过 `js/` 或 `css/` 后，提交前运行 `python3 scripts/bump-version.py`**，否则访问者可能拿到新旧混合的文件（例如便签空白）。只改 `trips/*.json` 不需要。改数据结构时尤其要注意。
 
+## 编辑模式（`js/editor/`）
+
+长按顶部标志（电脑上也可双击）进入，代码此时才加载。首次需填 GitHub 细粒度令牌（仅 `wanderlazy` 仓库，Contents 读写），存在本机 `localStorage`。
+
+- 进入时通过 GitHub 接口读取最新的 `trips/*.json`，发布时在最新版本上套用勾选的改动并直接提交到 `main`。
+- **因为网页会直接提交，在本地改项目前先 `git pull`。**
+- 改动记录见 `changes.js`：每项改动记着涉及日期的 before / after，互不重叠，可单独发布；线上内容与 before 不符即视为冲突。
+- `暂存` 写草稿（`wanderlazy-draft`）；未暂存的改动另有自动备份（`wanderlazy-working`），意外关闭后可找回。
+- 目前只有住宿可编辑。给其他积木加编辑时，需要扩展 `changes.js`（现在只记录住宿）。
+
 ## 运行时架构
 
 单一 `state`（`js/state.js`）+ 状态变化后整页重渲染（`main.js` 的 `render()`）。点击事件只在 `root` 上委托一次，按 `data-action` 分发；新增交互时在元素上加 `data-action`，再到 `main.js` 加分支。弹窗和看图（`js/ui/overlays.js`）直接挂在 `body` 上，不走 `render()`。

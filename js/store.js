@@ -33,6 +33,21 @@ export function normalizeTrip(trip) {
   return trip;
 }
 
+function parseDate(monthDay, year) {
+  const [month, day] = monthDay.split('.').map(Number);
+  return new Date(Date.UTC(year, month - 1, day));
+}
+
+export function weekdayOf(monthDay, year) {
+  return ['日', '一', '二', '三', '四', '五', '六'][parseDate(monthDay, year).getUTCDay()] || '';
+}
+
+export function nextDate(monthDay, year) {
+  const date = parseDate(monthDay, year);
+  date.setUTCDate(date.getUTCDate() + 1);
+  return [date.getUTCMonth() + 1, date.getUTCDate()].map((n) => String(n).padStart(2, '0')).join('.');
+}
+
 export function currentTrip() {
   return trips[state.tripIndex];
 }
@@ -132,7 +147,7 @@ export function staysFor(trip) {
     const hotel = hotelOf(day);
     if (!hotel) return;
     const previous = stays[stays.length - 1];
-    const checkOut = trip.days[index + 1] ? trip.days[index + 1].date : trip.endDate;
+    const checkOut = trip.days[index + 1] ? trip.days[index + 1].date : nextDate(day.date, trip.year);
     if (previous && previous.hotel === hotel.name && previous.hotelAddress === hotel.address && previous.lastIndex === index - 1) {
       previous.lastDate = day.date;
       previous.lastIndex = index;

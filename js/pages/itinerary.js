@@ -1,5 +1,5 @@
 import { state, root } from '../state.js';
-import { currentTrip } from '../store.js';
+import { currentTrip, weekdayOf } from '../store.js';
 import { esc } from '../ui/utils.js';
 import { renderBlocks } from '../blocks/index.js';
 
@@ -31,12 +31,6 @@ export function preserveItineraryEdges() {
   cards.forEach((card) => { update(card); itineraryEdgeObserver.observe(card); });
 }
 
-const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
-
-function weekdayOf(monthDay, year) {
-  const [month, day] = monthDay.split('.').map(Number);
-  return WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] || '';
-}
 
 function renderDayRail() {
   const trip = currentTrip();
@@ -79,7 +73,7 @@ export function renderItinerary() {
           <div class="scr-tags">${tagsHtml}</div>
         </div>
       </div>
-      ${renderBlocks(day.blocks)}
+      ${renderBlocks(day, Boolean(state.editor))}
     </div>
   `;
 }

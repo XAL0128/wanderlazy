@@ -2,7 +2,7 @@ import { esc } from './utils.js';
 
 // 给弹窗/灯箱这类 overlay 补上键盘可达性：Esc 关闭 + 打开时把焦点移进去。
 // 返回的 close() 会同时清理这个键盘监听，调用方要用它关闭，不要直接 overlay.remove()。
-function makeOverlayCloser(overlay, focusTarget) {
+export function makeOverlayCloser(overlay, focusTarget) {
   const onKeydown = (e) => {
     if (e.key === 'Escape') close();
   };

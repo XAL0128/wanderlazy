@@ -5,7 +5,8 @@ export const state = {
   tripIndex: 0,
   dayIndex: 0,
   activeExpenseId: '',
-  openFolders: {}
+  openFolders: {},
+  editor: null // 进入编辑模式后由 js/editor/ 填入
 };
 
 export const root = document.getElementById('app');

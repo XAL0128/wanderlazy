@@ -84,7 +84,7 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
 /* ===== Nav ===== */
 .scr-nav { display: flex; align-items: baseline; justify-content: space-between; padding: 26px 44px; }
-.scr-wordmark { font-family: var(--font-hand); font-size: 30px; }
+.scr-wordmark { font-family: var(--font-hand); font-size: 30px; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
 .scr-links { display: flex; gap: 22px; }
 .scr-links button { all: unset; cursor: pointer; font-size: 14px; color: var(--muted); }
 /* --red 直接压在 --bg 牛皮纸底色上时对比度只有 4.29:1，不够 WCAG AA 正文文字要求的 4.5:1
@@ -427,3 +427,32 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
   .scr-guide-grid { grid-template-columns: 1fr; gap: 24px; }
 }
+
+/* ===== Editor（只在编辑模式出现） ===== */
+.ed-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 90; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; background: var(--forest); color: var(--card); font-size: 13px; }
+.ed-bar-space { height: calc(46px + env(safe-area-inset-top)); }
+.ed-bar button { font: inherit; color: inherit; background: none; border: 0; padding: 6px 8px; cursor: pointer; }
+.ed-bar .ed-bar-publish { background: var(--card); color: var(--forest); font-weight: 700; padding: 6px 14px; border-radius: 3px; }
+.scr-hotel { position: relative; }
+.ed-pencil { position: absolute; top: 12px; right: 14px; width: 32px; height: 32px; padding: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; }
+.ed-pencil svg { width: 20px; height: 20px; }
+.ed-add { display: block; width: 100%; margin-bottom: 22px; padding: 22px; border: 1.5px dashed var(--gold); background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
+.ed-overlay { position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; justify-content: center; background: rgba(43,27,14,.45); }
+.ed-sheet { position: relative; width: 100%; max-width: 440px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; background: var(--card); color: var(--ink); padding: 28px 22px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -12px 30px rgba(43,27,14,.25); outline: none; }
+.ed-tape { position: absolute; top: 0; left: 50%; margin-left: -42px; width: 84px; height: 16px; background: var(--teal); opacity: .85; }
+.ed-sheet h2 { margin: 0 0 16px; text-align: center; font-size: 17px; }
+.ed-sheet label { display: block; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
+.ed-sheet input:not([type="checkbox"]), .ed-sheet select { display: block; width: 100%; margin-top: 2px; padding: 6px 0; border: 0; border-bottom: 1px dashed var(--gold); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; }
+.ed-sheet .ed-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--ink); }
+.ed-check input { width: 18px; height: 18px; flex: none; margin: 2px 0 0; accent-color: var(--forest); }
+.ed-check small { display: block; color: var(--muted); font-size: 12px; }
+.ed-info { margin: 0 0 8px; font-size: 13px; color: var(--forest); }
+.ed-hint { margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: var(--muted); }
+.ed-error { margin: 0 0 8px; font-size: 13px; line-height: 1.6; color: var(--red); }
+.ed-error:empty { display: none; }
+.ed-actions { display: flex; align-items: center; justify-content: space-between; margin-top: 12px; }
+.ed-choices { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+.ed-sheet button { font: inherit; font-size: 14px; cursor: pointer; border: 0; border-radius: 3px; padding: 9px 14px; background: none; }
+.ed-sheet .ed-primary { background: var(--forest); color: var(--card); }
+.ed-sheet .ed-plain { color: var(--muted); }
+.ed-sheet .ed-danger { color: var(--red); padding-left: 0; }

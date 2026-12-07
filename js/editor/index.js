@@ -1,0 +1,226 @@
+// 编辑模式：进入与退出、工具栏、草稿、发布。长按（电脑上双击）顶部标志时才加载。
+import { state } from '../state.js';
+import { trips, normalizeTrip } from '../store.js';
+import { esc, showToast } from '../ui/utils.js';
+import { getToken, setToken, clearToken, verifyToken, readJson, writeJson, explain } from './github.js';
+import { clone, addEdit, applyChanges, conflictDates, describe, hotelOn, sameHotel } from './changes.js';
+import { openSheet, choose } from './sheet.js';
+import { openStaySheet } from './stay.js';
+
+// 暂存的草稿；以及防止页面意外关闭的自动备份。
+const DRAFT_KEY = 'wanderlazy-draft';
+const WORKING_KEY = 'wanderlazy-working';
+
+let render = () => {};
+let names = [];
+let published = {};
+let changes = [];
+let entering = false;
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; }
+}
+function store(key, value) {
+  try {
+    // 空列表也要记下来（表示“已经撤销了全部改动”），只有 null 才删除。
+    if (value) localStorage.setItem(key, JSON.stringify(value));
+    else localStorage.removeItem(key);
+  } catch (_) { showToast('本机存储不可用，请直接发布'); }
+}
+const unsaved = () => JSON.stringify(changes) !== JSON.stringify(load(DRAFT_KEY) || []);
+
+// 编辑时重绘后停在原处，不跳回日期轴。
+function redraw() {
+  const y = window.scrollY;
+  render();
+  window.scrollTo(0, y);
+}
+
+function show(withChanges) {
+  trips.splice(0, trips.length, ...names.map((name) => {
+    const raw = clone(published[name]);
+    return normalizeTrip(withChanges ? applyChanges(raw, changes.filter((change) => change.file === name)) : raw);
+  }));
+  const trip = trips[state.tripIndex] || trips[(state.tripIndex = 0)];
+  state.dayIndex = Math.min(state.dayIndex, Math.max(trip.days.length - 1, 0));
+  redraw();
+}
+
+async function loadPublished() {
+  const index = (await readJson('trips/index.json')).data;
+  const files = await Promise.all(index.trips.map((name) => readJson(`trips/${name}.json`)));
+  names = index.trips;
+  published = Object.fromEntries(names.map((name, i) => [name, files[i].data]));
+}
+
+// 去掉线上已经是目标内容的部分（例如在另一台设备发布过）。
+function prune(list) {
+  return list.filter((change) => {
+    const raw = published[change.file];
+    if (!raw) return false;
+    Object.keys(change.dates).forEach((date) => { if (sameHotel(hotelOn(raw, date), change.dates[date].after)) delete change.dates[date]; });
+    return Object.keys(change.dates).length > 0;
+  });
+}
+
+function askToken() {
+  return new Promise((resolve) => {
+    const { form, close } = openSheet('进入编辑模式', `
+      <label>访问令牌<input name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
+      <p class="ed-hint">只保存在这台设备上。</p>
+      <p class="ed-error" data-error role="alert"></p>
+      <div class="ed-actions"><span></span><span><button type="button" class="ed-plain" data-cancel>取消</button><button type="submit" class="ed-primary">验证并进入</button></span></div>`);
+    const error = form.querySelector('[data-error]');
+    const submit = form.querySelector('[type="submit"]');
+    form.querySelector('[data-cancel]').addEventListener('click', () => { close(); resolve(false); });
+    form.addEventListener('submit', async () => {
+      const token = form.elements.token.value.trim();
+      if (!token) { error.textContent = '请粘贴令牌。'; return; }
+      submit.disabled = true;
+      submit.textContent = '验证中…';
+      try {
+        await verifyToken(token);
+        setToken(token);
+        close();
+        resolve(true);
+      } catch (failure) {
+        error.textContent = explain(failure);
+        submit.disabled = false;
+        submit.textContent = '验证并进入';
+      }
+    });
+  });
+}
+
+export async function enter(rerender) {
+  if (entering || state.editor) return;
+  entering = true;
+  render = rerender;
+  try {
+    if (!getToken() && !(await askToken())) return;
+    showToast('正在读取最新内容…');
+    await loadPublished();
+    const draft = load(DRAFT_KEY) || [];
+    const working = load(WORKING_KEY);
+    changes = draft;
+    if (working && JSON.stringify(working) !== JSON.stringify(draft)) {
+      const answer = await choose('找回改动？', '上次离开时有没暂存的改动。', [{ label: '丢弃', value: 'drop' }, { label: '找回', value: 'restore', primary: true }]);
+      if (answer === 'restore') changes = working;
+      if (answer === 'drop') store(WORKING_KEY, null);
+    }
+    changes = prune(changes);
+    state.editor = { toolbar, handle };
+    show(true);
+  } catch (failure) {
+    if (failure.status === 401) clearToken();
+    await choose('进不去编辑模式', explain(failure), [{ label: '知道了', value: 'ok', primary: true }]);
+  } finally {
+    entering = false;
+  }
+}
+
+function leave() {
+  state.editor = null;
+  show(false);
+}
+
+function toolbar() {
+  return `<div class="ed-bar">
+    <button type="button" data-action="edit-menu">编辑中 · 未发布 ${changes.length} 处 ▾</button>
+    <span>
+      <button type="button" data-action="edit-exit">退出</button>
+      <button type="button" data-action="edit-save">暂存${unsaved() ? ' •' : ''}</button>
+      <button type="button" class="ed-bar-publish" data-action="edit-publish">发布</button>
+    </span>
+  </div><div class="ed-bar-space"></div>`;
+}
+
+function save() {
+  store(DRAFT_KEY, changes);
+  store(WORKING_KEY, null);
+}
+
+async function exit() {
+  if (unsaved()) {
+    const answer = await choose('退出编辑？', '还有改动没有暂存。', [{ label: '继续编辑', value: '' }, { label: '不保存退出', value: 'drop' }, { label: '暂存并退出', value: 'save', primary: true }]);
+    if (!answer) return;
+    if (answer === 'save') save();
+    else store(WORKING_KEY, null);
+  }
+  leave();
+}
+
+async function menu() {
+  const answer = await choose('更多', '放弃改动会清掉本机草稿；移除令牌后需要重新粘贴才能编辑。', [{ label: '放弃全部改动', value: 'discard' }, { label: '移除本机令牌', value: 'forget' }, { label: '关闭', value: '', primary: true }]);
+  if (answer === 'discard') { changes = []; save(); show(true); }
+  if (answer === 'forget') { clearToken(); leave(); showToast('已移除本机令牌'); }
+}
+
+async function publishSelected(ids) {
+  const files = [...new Set(changes.filter((change) => ids.includes(change.id)).map((change) => change.file))];
+  for (const file of files) {
+    const path = `trips/${file}.json`;
+    const selected = changes.filter((change) => change.file === file && ids.includes(change.id));
+    const latest = await readJson(path);
+    const clashes = selected.flatMap((change) => {
+      const dates = conflictDates(latest.data, change);
+      // 记下线上的新内容：再点一次发布，就表示确认用本机版本替换。
+      dates.forEach((date) => { change.dates[date].before = hotelOn(latest.data, date); });
+      return dates;
+    });
+    published[file] = latest.data;
+    if (clashes.length) {
+      store(WORKING_KEY, changes);
+      throw new Error(`${clashes.join('、')} 的住宿在别处改过。再点一次发布会用你的版本替换；不想替换就取消勾选。`);
+    }
+    const next = applyChanges(clone(latest.data), selected);
+    await writeJson(path, next, latest.sha, `网页编辑：${selected.map(describe).join('；')}`);
+    published[file] = next;
+    changes = changes.filter((change) => !selected.includes(change));
+    save();
+  }
+}
+
+function openPublish() {
+  if (!changes.length) { showToast('还没有改动'); return; }
+  const items = changes.map((change) => `<label class="ed-check"><input type="checkbox" value="${change.id}" checked><span>${esc(describe(change))}<small>${esc(published[change.file].title)}</small></span></label>`).join('');
+  const { form, close } = openSheet('发布哪些改动', `${items}
+    <p class="ed-hint">没勾选的留在草稿里。</p>
+    <p class="ed-error" data-error role="alert"></p>
+    <div class="ed-actions"><span></span><span><button type="button" class="ed-plain" data-cancel>取消</button><button type="submit" class="ed-primary">确认发布</button></span></div>`);
+  const error = form.querySelector('[data-error]');
+  const submit = form.querySelector('[type="submit"]');
+  form.querySelector('[data-cancel]').addEventListener('click', () => { close(); show(true); });
+  form.addEventListener('change', () => { error.textContent = ''; });
+  form.addEventListener('submit', async () => {
+    const ids = [...form.querySelectorAll('input:checked')].map((input) => input.value);
+    if (!ids.length) { error.textContent = '先勾选要发布的改动。'; return; }
+    submit.disabled = true;
+    submit.textContent = '发布中…';
+    try {
+      await publishSelected(ids);
+      close();
+      show(true);
+      await choose('已发布', '约 1～2 分钟后，同伴刷新可见。', [{ label: '好', value: 'ok', primary: true }]);
+    } catch (failure) {
+      error.textContent = failure.status === undefined ? failure.message : `${explain(failure)}草稿还在。`;
+      submit.disabled = false;
+      submit.textContent = '确认发布';
+    }
+  });
+}
+
+function handle(action, target) {
+  if (action === 'edit-stay') {
+    const file = names[state.tripIndex];
+    const raw = applyChanges(clone(published[file]), changes.filter((change) => change.file === file));
+    openStaySheet(raw, target.dataset.date, (edits) => {
+      changes = addEdit(changes, file, edits, published[file]);
+      store(WORKING_KEY, changes);
+      show(true);
+    });
+  } else if (action === 'edit-save') { save(); redraw(); showToast('已暂存到本机'); }
+  else if (action === 'edit-exit') exit();
+  else if (action === 'edit-publish') openPublish();
+  else if (action === 'edit-menu') menu();
+}

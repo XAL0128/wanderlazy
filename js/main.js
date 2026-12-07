@@ -40,7 +40,7 @@ function render() {
   else if (state.activeTab === 'spending') bodyHtml = renderSpending();
   else bodyHtml = renderGuide();
 
-  root.innerHTML = renderNav() + bodyHtml;
+  root.innerHTML = (state.editor ? state.editor.toolbar() : '') + renderNav() + bodyHtml;
   preserveItineraryEdges();
 
   if (state.activeTab === 'itinerary') {
@@ -93,6 +93,7 @@ root.addEventListener('click', (e) => {
   else if (action === 'show-stat') showStatModal(target.dataset.statId);
   else if (action === 'open-trip-picker') openTripPicker();
   else if (action === 'open-photo') openPhotoLightbox(target.dataset.src, target.dataset.alt);
+  else if (action.startsWith('edit-') && state.editor) state.editor.handle(action, target);
 });
 
 root.addEventListener('change', (e) => {
@@ -107,6 +108,22 @@ root.addEventListener('toggle', (e) => {
   if (folder.open) open.add(folder.dataset.folder);
   else open.delete(folder.dataset.folder);
 }, true);
+
+// 编辑入口：长按顶部标志（电脑上也可双击）。编辑代码此时才加载。
+function enterEditor() {
+  import('./editor/index.js').then((editor) => editor.enter(render)).catch((error) => console.error(error));
+}
+let press = null;
+const cancelPress = () => { if (press) clearTimeout(press.timer); press = null; };
+root.addEventListener('pointerdown', (e) => {
+  cancelPress();
+  if (!e.target.closest('.scr-wordmark')) return;
+  press = { x: e.clientX, y: e.clientY, timer: setTimeout(enterEditor, 600) };
+});
+root.addEventListener('pointermove', (e) => { if (press && Math.hypot(e.clientX - press.x, e.clientY - press.y) > 10) cancelPress(); });
+['pointerup', 'pointercancel'].forEach((type) => root.addEventListener(type, cancelPress));
+root.addEventListener('dblclick', (e) => { if (e.target.closest('.scr-wordmark')) enterEditor(); });
+root.addEventListener('contextmenu', (e) => { if (e.target.closest('.scr-wordmark')) e.preventDefault(); });
 
 loadTrips().then(render).catch((error) => {
   console.error(error);
