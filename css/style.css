@@ -437,8 +437,8 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .ed-pencil { position: absolute; top: 12px; right: 14px; width: 32px; height: 32px; padding: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; }
 .ed-pencil svg { width: 20px; height: 20px; }
 .ed-add { display: block; width: 100%; margin-bottom: 22px; padding: 22px; border: 1.5px dashed var(--gold); background: none; color: var(--muted); font: inherit; font-size: 14px; cursor: pointer; }
-.ed-overlay { position: fixed; inset: 0; z-index: 120; display: flex; align-items: flex-end; justify-content: center; background: rgba(43,27,14,.45); }
-.ed-sheet { position: relative; width: 100%; max-width: 440px; max-height: 88vh; max-height: 88dvh; overflow-y: auto; background: var(--card); color: var(--ink); padding: 28px 22px calc(20px + env(safe-area-inset-bottom)); box-shadow: 0 -12px 30px rgba(43,27,14,.25); outline: none; }
+.ed-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(43,27,14,.45); }
+.ed-sheet { position: relative; width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; background: var(--card); color: var(--ink); padding: 28px 22px 20px; box-shadow: 0 20px 40px rgba(43,27,14,.3); outline: none; }
 .ed-tape { position: absolute; top: 0; left: 50%; margin-left: -42px; width: 84px; height: 16px; background: var(--teal); opacity: .85; }
 .ed-sheet h2 { margin: 0 0 16px; text-align: center; font-size: 17px; }
 .ed-sheet label { display: block; margin-bottom: 12px; font-size: 12px; color: var(--muted); }

@@ -200,8 +200,9 @@ function openPublish() {
     try {
       await publishSelected(ids);
       close();
-      show(true);
-      await choose('已发布', '约 1～2 分钟后，同伴刷新可见。', [{ label: '好', value: 'ok', primary: true }]);
+      const left = changes.length;
+      leave();
+      await choose('已发布', `已退出编辑模式。约 1～2 分钟后刷新页面即可验证。${left ? `还有 ${left} 处没发布，留在草稿里。` : ''}`, [{ label: '好', value: 'ok', primary: true }]);
     } catch (failure) {
       error.textContent = failure.status === undefined ? failure.message : `${explain(failure)}草稿还在。`;
       submit.disabled = false;

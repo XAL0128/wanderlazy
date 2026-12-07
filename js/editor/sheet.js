@@ -1,5 +1,23 @@
-// 从底部弹出的便签。
+// 编辑模式里居中弹出的便签。
 import { makeOverlayCloser } from '../ui/overlays.js';
+
+// 手机键盘弹出时，让便签在键盘以上的区域里居中。
+function fitAboveKeyboard(overlay) {
+  const view = window.visualViewport;
+  if (!view) return;
+  const fit = () => {
+    if (!overlay.isConnected) {
+      view.removeEventListener('resize', fit);
+      view.removeEventListener('scroll', fit);
+      return;
+    }
+    overlay.style.top = `${view.offsetTop}px`;
+    overlay.style.height = `${view.height}px`;
+  };
+  view.addEventListener('resize', fit);
+  view.addEventListener('scroll', fit);
+  fit();
+}
 
 export function openSheet(title, html) {
   const overlay = document.createElement('div');
@@ -9,6 +27,7 @@ export function openSheet(title, html) {
   const close = makeOverlayCloser(overlay, form);
   form.addEventListener('submit', (e) => e.preventDefault());
   document.body.appendChild(overlay);
+  fitAboveKeyboard(overlay);
   return { form, close };
 }
 
