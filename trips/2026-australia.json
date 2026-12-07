@@ -43,6 +43,11 @@
           ]
         },
         {
+          "type": "hotel",
+          "name": "The Victoria Hotel",
+          "address": "215 Little Collins Street, Melbourne VIC 3000"
+        },
+        {
           "type": "timeline",
           "items": [
             {
