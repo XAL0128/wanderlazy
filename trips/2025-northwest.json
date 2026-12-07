@@ -29,6 +29,12 @@
       ],
       "blocks": [
         {
+          "type": "transport",
+          "service": "航班",
+          "time": "12:30～15:10",
+          "route": "广州白云T1～西安咸阳T2"
+        },
+        {
           "type": "hotel",
           "name": "云和夜泊",
           "address": "西安碑林区文艺北路190号",
@@ -160,6 +166,12 @@
         "日落"
       ],
       "blocks": [
+        {
+          "type": "transport",
+          "service": "动车",
+          "time": "08:30～14:40",
+          "route": "西安北站～张掖西站"
+        },
         {
           "type": "hotel",
           "name": "华辰国际酒店",
@@ -336,6 +348,18 @@
         "返程"
       ],
       "blocks": [
+        {
+          "type": "transport",
+          "service": "高铁",
+          "time": "11:09～14:31",
+          "route": "张掖西站～兰州西站"
+        },
+        {
+          "type": "transport",
+          "service": "航班",
+          "time": "22:00～次日01:10",
+          "route": "兰州中川T3～广州白云T1"
+        },
         {
           "type": "timeline",
           "items": [
@@ -611,111 +635,64 @@
   "companion": {
     "groups": [
       {
-        "id": "stay",
-        "name": "住在哪里",
-        "en": "STAY",
-        "note": "酒店地址 · 入住备忘",
-        "type": "checklist",
+        "id": "documents",
+        "name": "证件资料",
+        "en": "DOCUMENTS",
+        "note": "证件 · 订单备份",
         "items": [
           {
-            "id": "hotel",
-            "title": "收好酒店地址与订单",
-            "note": "西安、张掖与山顶民宿，按入住日期来找。"
-          }
-        ],
-        "reference": {
-          "type": "stays"
-        }
-      },
-      {
-        "id": "transport",
-        "name": "怎么出发",
-        "en": "ON THE WAY",
-        "note": "航班接驳 · 自驾约定",
-        "type": "checklist",
-        "items": [
-          {
-            "id": "tickets",
-            "title": "核对机票、高铁与中转",
-            "note": "确认航站楼、出发车站和到站后的接驳。"
+            "id": "documents-1",
+            "title": "身份证"
           },
           {
-            "id": "car",
-            "title": "确认自驾与包车安排",
-            "note": "取还车时间、集合地点和当天接送约定。"
-          }
-        ],
-        "reference": {
-          "type": "travel-days",
-          "days": [
-            0,
-            3,
-            7
-          ],
-          "tip": "6月8日西安北站 08:30 出发、14:40 抵达张掖西站；丹霞当天尽量轻装。"
-        }
-      },
-      {
-        "id": "documents",
-        "name": "重要资料",
-        "en": "DOCUMENTS",
-        "note": "随身证件 · 预订副本",
-        "type": "checklist",
-        "items": [
+            "id": "documents-2",
+            "title": "机票、高铁票务信息"
+          },
           {
-            "id": "docs",
-            "title": "备好证件与预订副本",
-            "note": "身份证、交通票务、酒店与景区预约信息。"
+            "id": "documents-3",
+            "title": "酒店订单与地址"
+          },
+          {
+            "id": "documents-4",
+            "title": "景区门票与预约信息（电子版）"
+          },
+          {
+            "id": "documents-5",
+            "title": "租车、华山包车与雪山接送记录"
           }
-        ],
-        "reference": {
-          "type": "notes",
-          "items": [
-            {
-              "title": "随身证件",
-              "note": "身份证和交通票务信息，出门前一起核对。"
-            },
-            {
-              "title": "入住与预约",
-              "note": "酒店订单、景区门票和预约信息，提前存好电子版。"
-            },
-            {
-              "title": "交通约定",
-              "note": "租车、华山包车与雪山接送，收好预订记录。"
-            }
-          ]
-        }
+        ]
       },
       {
         "id": "packing",
-        "name": "带在身边",
-        "en": "LITTLE THINGS",
-        "note": "行囊准备 · 每日随身",
-        "type": "checklist",
+        "name": "随身行李",
+        "en": "PACKING",
+        "note": "徒步 · 保暖 · 补给",
         "items": [
           {
-            "id": "bag",
-            "title": "装好徒步与保暖用品",
-            "note": "防滑鞋、防晒、补水用品与雪山保暖层。"
+            "id": "packing-1",
+            "title": "舒适防滑鞋"
+          },
+          {
+            "id": "packing-2",
+            "title": "防晒、墨镜、帽子"
+          },
+          {
+            "id": "packing-3",
+            "title": "饮水用品"
+          },
+          {
+            "id": "packing-4",
+            "title": "冲锋衣与保暖层"
+          },
+          {
+            "id": "packing-5",
+            "title": "常用药"
+          },
+          {
+            "id": "packing-6",
+            "title": "随身零食"
           }
-        ],
-        "reference": {
-          "type": "notes",
-          "items": [
-            {
-              "title": "城市与徒步",
-              "note": "舒适防滑鞋、防晒、墨镜、帽子与饮水。"
-            },
-            {
-              "title": "峡谷与雪山",
-              "note": "冲锋衣、保暖层、常用药和随身零食。"
-            },
-            {
-              "title": "山顶过夜",
-              "note": "睡前备好保暖衣物，第二天出门带上补给。"
-            }
-          ]
-        }
+        ]
       }
     ]
   },

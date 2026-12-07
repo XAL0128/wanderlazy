@@ -22,17 +22,12 @@
 
 | type | 字段 |
 | --- | --- |
+| `transport` | 一段大交通一块：`service`、`time`、`route`，随行页自动汇总 |
 | `hotel` | `name`、`address`（没有住宿就不写这块） |
 | `timeline` | `items[]`：`time / title / note` |
 | `note` | `text`，可选 `image`、`imageAlt` |
 
-**随行文件夹 `companion.groups[]`**：都有 `id / name / en / note / type`。
-
-| type | 内容 |
-| --- | --- |
-| `major-transport` | `items[]`：`date / time / service / route` |
-| `stays` | 从每天的 `hotel` 积木自动汇总 |
-| `checklist` | `items[]`：`id / title / note`；可选 `reference`（`stays`、`travel-days`、`notes`） |
+**随行页**：「大交通」和「酒店」由各天的 `transport`、`hotel` 积木自动汇总（没有内容就不显示），不要在别处重复填写。`companion.groups[]` 只写手动清单：`id / name / en / note / items[]`（`id / title`）。
 
 清单进度按 `items[].id` 存在浏览器里，改 id 会丢失勾选。
 

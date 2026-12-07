@@ -99,6 +99,12 @@ export function hasHotelAddress(hotel) {
   return Boolean(hotel && hotel.name && hotel.address && !/待定|待补充|旅程结束/.test(hotel.address));
 }
 
+// 汇总各天的大交通积木。
+export function transportsFor(trip) {
+  return trip.days.flatMap((day) => day.blocks.filter((block) => block.type === 'transport')
+    .map((block) => ({ ...block, date: day.date.split('.').map(Number).join('.') })));
+}
+
 // 连续入住同一家酒店合并成一次。
 export function staysFor(trip) {
   const stays = [];

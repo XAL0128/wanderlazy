@@ -6,7 +6,7 @@ import { openModal, openPhotoLightbox } from './ui/overlays.js';
 import { renderFootprints, showStatModal } from './pages/footprints.js';
 import { renderItinerary, preserveItineraryEdges } from './pages/itinerary.js';
 import { renderSpending } from './pages/spending.js';
-import { renderGuide, selectStay, toggleCheck } from './pages/companion.js';
+import { renderGuide, toggleCheck } from './pages/companion.js';
 
 let dayStep = null;
 
@@ -90,8 +90,6 @@ root.addEventListener('click', (e) => {
   else if (action === 'date-next') moveDay(1);
   else if (action === 'toggle-expense') { const id = target.dataset.id; state.activeExpenseId = state.activeExpenseId === id ? '' : id; render(); }
   else if (action === 'copy-text') copyText(target.dataset.copy, target.dataset.label);
-  else if (action === 'select-stay') selectStay(target);
-  else if (action === 'open-day') { state.dayIndex = Number(target.dataset.index); state.activeTab = 'itinerary'; render(); window.scrollTo({ top: 0 }); }
   else if (action === 'show-stat') showStatModal(target.dataset.statId);
   else if (action === 'open-trip-picker') openTripPicker();
   else if (action === 'open-photo') openPhotoLightbox(target.dataset.src, target.dataset.alt);

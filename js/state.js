@@ -5,8 +5,7 @@ export const state = {
   tripIndex: 0,
   dayIndex: 0,
   activeExpenseId: '',
-  openFolders: {},
-  selectedStay: {}
+  openFolders: {}
 };
 
 export const root = document.getElementById('app');

@@ -29,6 +29,18 @@
       ],
       "blocks": [
         {
+          "type": "transport",
+          "service": "G6501",
+          "time": "06:32/07:22～07:46",
+          "route": "广州南/深圳北～香港西九龙"
+        },
+        {
+          "type": "transport",
+          "service": "国泰航空 CX163",
+          "time": "11:20～22:15",
+          "route": "香港国际机场T1～墨尔本机场T2"
+        },
+        {
           "type": "hotel",
           "name": "The Victoria Hotel",
           "address": "215 Little Collins Street, Melbourne VIC 3000",
@@ -280,6 +292,12 @@
       ],
       "blocks": [
         {
+          "type": "transport",
+          "service": "维珍澳洲航空 VA1291",
+          "time": "06:25～09:50",
+          "route": "墨尔本图拉马莱恩机场T3～凯恩斯机场T2"
+        },
+        {
           "type": "hotel",
           "name": "DoubleTree by Hilton Hotel Cairns",
           "address": "121-123 Esplanade, Cairns City QLD 4870 Australia",
@@ -472,13 +490,19 @@
       "city": "凯恩斯 / 悉尼",
       "shortTitle": "机动休整 · 晚飞悉尼",
       "title": "凯恩斯 → 悉尼",
-      "summary": "上午预留给跳伞或天气备选，下午取行李前往机场，19:10 飞抵悉尼。",
+      "summary": "上午预留给跳伞或天气备选，下午取行李前往机场，19:15 飞抵悉尼。",
       "tags": [
         "机动日",
         "国内航班",
         "晚抵达"
       ],
       "blocks": [
+        {
+          "type": "transport",
+          "service": "维珍澳洲航空 VA1428",
+          "time": "19:15～22:10",
+          "route": "凯恩斯机场T2～悉尼金斯福德史密斯机场T2"
+        },
         {
           "type": "hotel",
           "name": "Meriton Suites Mascot Central",
@@ -499,15 +523,15 @@
               "note": "取行李、预留充足值机时间"
             },
             {
-              "time": "19:10",
+              "time": "19:15",
               "title": "飞往悉尼",
-              "note": "22:05 抵达后前往酒店"
+              "note": "22:10 抵达后前往酒店"
             }
           ]
         },
         {
           "type": "note",
-          "text": "22:05 抵达悉尼后不安排夜间活动，直接入住。"
+          "text": "22:10 抵达悉尼后不安排夜间活动，直接入住。"
         }
       ]
     },
@@ -658,6 +682,18 @@
         "收尾"
       ],
       "blocks": [
+        {
+          "type": "transport",
+          "service": "国泰航空 CX110",
+          "time": "08:40～15:10",
+          "route": "悉尼金斯福德史密斯机场T1～香港国际机场T1"
+        },
+        {
+          "type": "transport",
+          "service": "G6514",
+          "time": "19:00～19:18/20:00",
+          "route": "香港西九龙～深圳北/广州南"
+        },
         {
           "type": "timeline",
           "items": [
@@ -893,63 +929,10 @@
   "companion": {
     "groups": [
       {
-        "id": "transport",
-        "name": "大交通",
-        "en": "TRANSPORT",
-        "note": "高铁 · 航班 · 往返",
-        "type": "major-transport",
-        "items": [
-          {
-            "date": "9.25",
-            "time": "06:32/07:22～07:46",
-            "service": "G6501",
-            "route": "广州南/深圳北～香港西九龙"
-          },
-          {
-            "date": "9.25",
-            "time": "11:20～22:15",
-            "service": "国泰航空 CX163",
-            "route": "香港国际机场T1～墨尔本机场T2"
-          },
-          {
-            "date": "9.29",
-            "time": "06:25～09:50",
-            "service": "维珍澳洲航空 VA1291",
-            "route": "墨尔本图拉马莱恩机场T3～凯恩斯机场T2"
-          },
-          {
-            "date": "10.3",
-            "time": "19:15～22:10",
-            "service": "维珍澳洲航空 VA1428",
-            "route": "凯恩斯机场T2～悉尼金斯福德史密斯机场T2"
-          },
-          {
-            "date": "10.7",
-            "time": "08:40～15:10",
-            "service": "国泰航空 CX110",
-            "route": "悉尼金斯福德史密斯机场T1～香港国际机场T1"
-          },
-          {
-            "date": "10.7",
-            "time": "19:00～19:18/20:00",
-            "service": "G6514",
-            "route": "香港西九龙～深圳北/广州南"
-          }
-        ]
-      },
-      {
-        "id": "stay",
-        "name": "酒店",
-        "en": "HOTELS",
-        "note": "入住时间 · 酒店地址",
-        "type": "stays"
-      },
-      {
         "id": "documents",
         "name": "证件资料",
         "en": "DOCUMENTS",
         "note": "证件 · 纸质备份",
-        "type": "checklist",
         "items": [
           {
             "id": "documents-1",
@@ -982,7 +965,6 @@
         "name": "电子产品",
         "en": "ELECTRONICS",
         "note": "充电 · 通讯 · 电器",
-        "type": "checklist",
         "items": [
           {
             "id": "electronics-1",
@@ -1015,7 +997,6 @@
         "name": "日用品",
         "en": "DAILY ESSENTIALS",
         "note": "洗护 · 护肤 · 彩妆",
-        "type": "checklist",
         "items": [
           {
             "id": "daily-1",
@@ -1076,7 +1057,6 @@
         "name": "药品",
         "en": "MEDICINE",
         "note": "随身药品",
-        "type": "checklist",
         "items": [
           {
             "id": "medicine-1",
@@ -1113,7 +1093,6 @@
         "name": "衣服",
         "en": "CLOTHING",
         "note": "鞋履 · 外套",
-        "type": "checklist",
         "items": [
           {
             "id": "clothes-1",
