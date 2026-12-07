@@ -24,7 +24,7 @@
 | `transport` | 一天一块，`items[]` 每段一项：`service / time / route`，随行页自动汇总 |
 | `hotel` | `name`、`address`（没有住宿就不写这块） |
 | `timeline` | `items[]`：`time / title / note` |
-| `note` | `text`，可选 `image`、`imageAlt` |
+| `note` | `items[]` 每条一项：`text`，可选 `image`、`imageAlt` |
 
 **随行页**：「大交通」和「酒店」由各天的 `transport`、`hotel` 积木自动汇总（没有内容就不显示），不要在别处重复填写。`companion.groups[]` 只写手动清单：`id / name / en / note / items[]`（`id / title`）。
 
