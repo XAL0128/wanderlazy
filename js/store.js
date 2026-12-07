@@ -102,7 +102,7 @@ export function hasHotelAddress(hotel) {
 // 汇总各天的大交通积木。
 export function transportsFor(trip) {
   return trip.days.flatMap((day) => day.blocks.filter((block) => block.type === 'transport')
-    .map((block) => ({ ...block, date: day.date.split('.').map(Number).join('.') })));
+    .flatMap((block) => block.items).map((leg) => ({ ...leg, date: day.date.split('.').map(Number).join('.') })));
 }
 
 // 连续入住同一家酒店合并成一次。

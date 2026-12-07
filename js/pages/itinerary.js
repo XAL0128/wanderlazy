@@ -26,7 +26,7 @@ export function preserveItineraryEdges() {
   };
   // 适用于任意一天的行程卡和便签；矮于 280px 的卡片形状不变。
   if (state.activeTab !== 'itinerary') return;
-  const cards = root.querySelectorAll('.scr-timeline-card, .scr-sticky');
+  const cards = root.querySelectorAll('.scr-transport, .scr-timeline-card, .scr-sticky');
   itineraryEdgeObserver = new ResizeObserver((entries) => entries.forEach(({ target }) => update(target)));
   cards.forEach((card) => { update(card); itineraryEdgeObserver.observe(card); });
 }

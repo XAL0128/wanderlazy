@@ -30,15 +30,18 @@
       "blocks": [
         {
           "type": "transport",
-          "service": "航班",
-          "time": "12:30～15:10",
-          "route": "广州白云T1～西安咸阳T2"
+          "items": [
+            {
+              "service": "航班",
+              "time": "12:30～15:10",
+              "route": "广州白云T1～西安咸阳T2"
+            }
+          ]
         },
         {
           "type": "hotel",
           "name": "云和夜泊",
-          "address": "西安碑林区文艺北路190号",
-          "image": "assets/photos/yunheyebo-hotel-xian/exterior.jpg"
+          "address": "西安碑林区文艺北路190号"
         },
         {
           "type": "timeline",
@@ -81,8 +84,7 @@
         {
           "type": "hotel",
           "name": "云和夜泊",
-          "address": "西安碑林区文艺北路190号",
-          "image": "assets/photos/yunheyebo-hotel-xian/exterior.jpg"
+          "address": "西安碑林区文艺北路190号"
         },
         {
           "type": "timeline",
@@ -125,8 +127,7 @@
         {
           "type": "hotel",
           "name": "云和夜泊",
-          "address": "西安碑林区文艺北路190号",
-          "image": "assets/photos/yunheyebo-hotel-xian/exterior.jpg"
+          "address": "西安碑林区文艺北路190号"
         },
         {
           "type": "timeline",
@@ -168,15 +169,18 @@
       "blocks": [
         {
           "type": "transport",
-          "service": "动车",
-          "time": "08:30～14:40",
-          "route": "西安北站～张掖西站"
+          "items": [
+            {
+              "service": "动车",
+              "time": "08:30～14:40",
+              "route": "西安北站～张掖西站"
+            }
+          ]
         },
         {
           "type": "hotel",
           "name": "华辰国际酒店",
-          "address": "张掖甘州区东大街20号",
-          "image": "assets/photos/huachen-international-hotel-zhangye/exterior.jpg"
+          "address": "张掖甘州区东大街20号"
         },
         {
           "type": "timeline",
@@ -219,8 +223,7 @@
         {
           "type": "hotel",
           "name": "华辰国际酒店",
-          "address": "张掖甘州区东大街20号",
-          "image": "assets/photos/huachen-international-hotel-zhangye/exterior.jpg"
+          "address": "张掖甘州区东大街20号"
         },
         {
           "type": "timeline",
@@ -263,8 +266,7 @@
         {
           "type": "hotel",
           "name": "华辰国际酒店",
-          "address": "张掖甘州区东大街20号",
-          "image": "assets/photos/huachen-international-hotel-zhangye/exterior.jpg"
+          "address": "张掖甘州区东大街20号"
         },
         {
           "type": "timeline",
@@ -307,8 +309,7 @@
         {
           "type": "hotel",
           "name": "巴尔斯圣山山顶民宿",
-          "address": "甘肃省张掖市肃南裕固族自治县大河乡西岔河村166号",
-          "image": "assets/photos/bars-snow-mountain-homestay/exterior.jpg"
+          "address": "甘肃省张掖市肃南裕固族自治县大河乡西岔河村166号"
         },
         {
           "type": "timeline",
@@ -350,15 +351,18 @@
       "blocks": [
         {
           "type": "transport",
-          "service": "高铁",
-          "time": "11:09～14:31",
-          "route": "张掖西站～兰州西站"
-        },
-        {
-          "type": "transport",
-          "service": "航班",
-          "time": "22:00～次日01:10",
-          "route": "兰州中川T3～广州白云T1"
+          "items": [
+            {
+              "service": "高铁",
+              "time": "11:09～14:31",
+              "route": "张掖西站～兰州西站"
+            },
+            {
+              "service": "航班",
+              "time": "22:00～次日01:10",
+              "route": "兰州中川T3～广州白云T1"
+            }
+          ]
         },
         {
           "type": "timeline",
@@ -392,7 +396,6 @@
       "id": "accommodation",
       "name": "住宿",
       "color": "#ba6e48",
-      "icon": "assets/icons/expense-stay-transparent-v1.png",
       "details": [
         {
           "title": "西安",
@@ -415,7 +418,6 @@
       "id": "transport",
       "name": "交通",
       "color": "#375342",
-      "icon": "assets/icons/expense-transport-transparent-v1.png",
       "details": [
         {
           "title": "机票",
@@ -460,7 +462,6 @@
       "id": "activities",
       "name": "活动项目",
       "color": "#c49538",
-      "icon": "assets/icons/expense-ticket-transparent-v1.png",
       "details": [
         {
           "title": "华山",
@@ -524,7 +525,6 @@
       "id": "food",
       "name": "美食",
       "color": "#f0cf98",
-      "icon": "assets/icons/expense-food-transparent-v1.png",
       "details": [
         {
           "title": "志亮蒸饺",
@@ -614,7 +614,6 @@
       "id": "shopping",
       "name": "购物",
       "color": "#c8bd83",
-      "icon": "assets/icons/expense-shopping-transparent-v1.png",
       "details": [
         {
           "title": "水木和足道",
@@ -695,46 +694,5 @@
         ]
       }
     ]
-  },
-  "guides": [
-    {
-      "id": "prep",
-      "title": "行前准备",
-      "subtitle": "证件、物品、签证等清单，\n出发前做好充足准备。",
-      "details": [
-        "身份证、车票机票、酒店订单和景区预约信息建议统一存好电子版。",
-        "华山、峡谷和雪山行程都需要舒适防滑鞋；准备防晒、墨镜、帽子与补水装备。",
-        "巴尔斯雪山夜间温度低，冲锋衣、保暖层和常用药要放在随身包。"
-      ],
-      "icon": "assets/icons/prep-card-icon-transparent-v1.png",
-      "image": "assets/illustrations/prep-card-illustration-transparent-v1.jpg",
-      "theme": "guide-prep"
-    },
-    {
-      "id": "transport",
-      "title": "交通指南",
-      "subtitle": "火车、地铁、公交，\n轻松搞定当地交通。",
-      "details": [
-        "6月5日广州白云 T1 飞往西安咸阳 T2；落地后直接前往碑林区酒店。",
-        "6月8日西安北站 08:30 出发、14:40 抵达张掖西站；丹霞当天尽量轻装。",
-        "6月12日张掖西站至兰州西站后转兰州中川 T3，建议提前确认车站到机场交通。"
-      ],
-      "icon": "assets/icons/transport-card-icon-transparent-v1.png",
-      "image": "assets/illustrations/transport-card-illustration-transparent-v1.jpg",
-      "theme": "guide-transport"
-    },
-    {
-      "id": "food",
-      "title": "美食推荐",
-      "subtitle": "当地特色美食盘点，\n不负每一餐好时光。",
-      "details": [
-        "回民街与洒金桥建议错峰慢逛，优先选择现做、排队有序的店铺。",
-        "张掖峡谷和雪山行程补给不稳定，白天备水、能量棒与简单零食。",
-        "兰州中转可按时间安排一碗牛肉面，再前往机场办理返程。"
-      ],
-      "icon": "assets/icons/food-card-icon-transparent-v1.png",
-      "image": "assets/illustrations/australia-food-cluster-transparent-v1.jpg",
-      "theme": "guide-food"
-    }
-  ]
+  }
 }

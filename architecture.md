@@ -13,16 +13,15 @@
 
 **一趟旅行的字段**：`id / title / startDate / endDate / year / travellerCount / route / photo / countries / cities`，外加：
 
-- `days[]` — `date / number / city / shortTitle / title / summary / tags / blocks`
+- `days[]` — `date / number / city / title / summary / tags / blocks`
 - `expenses[]` — 花销类目：`id / name / color / details[]`（`title / note / amount / quantity / suffix`）
 - `companion.groups[]` — 随行页的文件夹
-- `guides[]` — 旧攻略内容，目前页面未使用
 
 **行程积木 `days[].blocks`**：按数组顺序显示，删掉一项就不显示。
 
 | type | 字段 |
 | --- | --- |
-| `transport` | 一段大交通一块：`service`、`time`、`route`，随行页自动汇总 |
+| `transport` | 一天一块，`items[]` 每段一项：`service / time / route`，随行页自动汇总 |
 | `hotel` | `name`、`address`（没有住宿就不写这块） |
 | `timeline` | `items[]`：`time / title / note` |
 | `note` | `text`，可选 `image`、`imageAlt` |
@@ -85,8 +84,3 @@ class 名前缀基本对应所在页面：`scr-*`（大部分共享/行程页）
 - 仓库：`https://github.com/XAL0128/wanderlazy`，`main` 分支，GitHub Pages 直接从 `main` 根目录自动构建部署，`git push` 之后一般几十秒到几分钟内生效。
 - 线上地址：`https://xal0128.github.io/wanderlazy/`
 - GitHub Pages 的 CDN 有缓存（`max-age=600` 左右），刚推送完立刻访问有时还会看到旧版本，属于正常现象，等缓存过期或强制刷新即可，不代表部署失败。
-
-## 待办 / 已知未完成事项
-
-- 「攻略」页（`renderGuide()`）目前内容固定是「行前准备 / 交通指南 / 美食推荐」三张卡片，视觉和内容都比较单薄，已经过多轮设计探索但还没定稿，暂缓。
-- `trips/*.json` 里 `guides` 的 `image`（插画大图）字段目前没有被 `renderGuide()` 使用，是完全没用上的素材，攻略页重做时可以考虑利用起来。

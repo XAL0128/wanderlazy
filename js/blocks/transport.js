@@ -1,6 +1,7 @@
 import { esc } from '../ui/utils.js';
 
-// 一段大交通一块；随行页的汇总直接取自这里。样式沿用住宿卡。
+// 一天一张大交通卡，items 里每段一行；随行页的汇总直接取自这里。
 export function renderTransport(block) {
-  return `<div class="scr-hotel"><b>大交通 · ${esc(block.service)}</b><span class="num">${esc(block.time)} · ${esc(block.route)}</span></div>`;
+  const legs = block.items.map((leg) => `<li><b>${esc(leg.service)}</b><span class="num">${esc(leg.time)} · ${esc(leg.route)}</span></li>`).join('');
+  return `<div class="scr-hotel scr-transport"><div class="scr-card-label">✦ 大交通</div><ul>${legs}</ul></div>`;
 }
