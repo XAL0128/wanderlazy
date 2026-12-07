@@ -35,7 +35,7 @@ const WEEKDAYS = ['日', '一', '二', '三', '四', '五', '六'];
 
 function weekdayOf(monthDay, year) {
   const [month, day] = monthDay.split('.').map(Number);
-  return WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()];
+  return WEEKDAYS[new Date(Date.UTC(year, month - 1, day)).getUTCDay()] || '';
 }
 
 function renderDayRail() {
@@ -48,7 +48,7 @@ function renderDayRail() {
       <div class="scr-dayrail" id="scr-dayrail">
         ${days.map((day) => `
           <button type="button" class="scr-daystub ${day.index === state.dayIndex ? 'active' : ''}" style="--r:${rotations[day.index % rotations.length]}" data-action="select-day" data-index="${day.index}">
-            <b class="num">${day.dayLabel}</b><span class="num">${day.date} ${day.dateCity}</span>
+            <b class="num">${esc(day.dayLabel)}</b><span class="num">${esc(day.date)} ${esc(day.dateCity)}</span>
           </button>
         `).join('')}
       </div>
@@ -60,6 +60,7 @@ function renderDayRail() {
 export function renderItinerary() {
   const trip = currentTrip();
   const day = trip.days[state.dayIndex];
+  if (!day) return `<div class="scr-page"><div class="scr-itin-head"><button type="button" class="scr-trip-picker" data-action="open-trip-picker">${esc(trip.title)} <span>▾</span></button><div class="scr-itin-duration">还没有行程</div></div></div>`;
   const tagsHtml = day.tags.map((tag) => `<span>${esc(tag)}</span>`).join('');
 
   return `
@@ -72,7 +73,7 @@ export function renderItinerary() {
       <div class="scr-journal">
         <div class="scr-journal-tape"></div>
         <div class="scr-journal-surface">
-          <div class="scr-card-label">✦ DAY <span class="num">${day.dayLabel}</span> · <span class="num">${day.date}</span> · 周${weekdayOf(day.date, trip.year)}</div>
+          <div class="scr-card-label">✦ DAY <span class="num">${day.dayLabel}</span> · <span class="num">${esc(day.date)}</span> · 周${weekdayOf(day.date, trip.year)}</div>
           <div class="scr-journal-title">${esc(day.title)}</div>
           <div class="scr-journal-summary">${esc(day.summary)}</div>
           <div class="scr-tags">${tagsHtml}</div>

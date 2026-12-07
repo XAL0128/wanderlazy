@@ -71,7 +71,7 @@ function moveDay(direction) {
 function openTripPicker() {
   openModal(`
     <div class="scr-modal-title">切换旅程 ✦</div>
-    ${trips.map((item) => `<button type="button" class="scr-modal-option" data-trip-id="${item.id}">${item.title}</button>`).join('')}
+    ${trips.map((item) => `<button type="button" class="scr-modal-option" data-trip-id="${esc(item.id)}">${esc(item.title)}</button>`).join('')}
     <button type="button" class="scr-modal-confirm" data-action="close-modal">取消</button>
   `, (e, overlay) => {
     const option = e.target.closest('.scr-modal-option');

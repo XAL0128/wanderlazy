@@ -42,8 +42,8 @@ export function renderGuide() {
     return `<details class="comp-folder comp-${group.id}" data-folder="${group.id}" data-trip="${trip.id}" ${openFolders.has(group.id) ? 'open' : ''}>
       <summary>
         <span class="comp-folder-number num-hand">${String(index + 1).padStart(2, '0')}</span>
-        <span class="comp-folder-title"><strong>${group.name}</strong><small>${group.en}</small></span>
-        <span class="comp-folder-note">${group.note}</span>
+        <span class="comp-folder-title"><strong>${esc(group.name)}</strong><small>${esc(group.en)}</small></span>
+        <span class="comp-folder-note">${esc(group.note)}</span>
         <span class="comp-folder-count${isInfo ? ' comp-folder-info-label' : ''}"${isInfo ? '' : ` data-group-count="${group.id}"`}>${isInfo ? `${items.length} ${group.unit}` : `${count} / ${items.length} 已核对`}</span>
         <span class="comp-folder-toggle" aria-hidden="true"></span>
       </summary>
@@ -56,7 +56,7 @@ export function renderGuide() {
     <div class="scr-page comp-page">
       <div class="scr-itin-head">
         <button type="button" class="scr-trip-picker" data-action="open-trip-picker">${esc(trip.title)} <span>▾</span></button>
-        <div class="scr-itin-duration num">${trip.startDate} — ${trip.endDate} · ${trip.duration}</div>
+        <div class="scr-itin-duration num">${esc(trip.startDate)} — ${esc(trip.endDate)} · ${trip.duration}</div>
       </div>
       <div class="comp-intro">
         <div><span class="comp-eyebrow">A LITTLE READY, A LITTLE FREE</span><h1>出发前收好，一路上随行。</h1><p>把准备勾在这里，把常用的留在手边。</p></div>

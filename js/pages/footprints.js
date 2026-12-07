@@ -18,8 +18,8 @@ export function renderFootprints() {
   const filmStripHtml = trips.map((item, index) => `
     <div class="fw-frame" style="--r:${index % 2 === 0 ? '-2deg' : '2deg'}">
       <div class="fw-clip"></div><div class="fw-string"></div>
-      <button type="button" class="fw-frame-photo-btn" data-action="open-photo" data-src="${item.photo}" data-alt="${esc(item.title)}">
-        <img class="fw-frame-photo" src="${item.photo}" alt="${esc(item.title)}" width="400" height="280" />
+      <button type="button" class="fw-frame-photo-btn" data-action="open-photo" data-src="${esc(item.photo)}" data-alt="${esc(item.title)}">
+        <img class="fw-frame-photo" src="${esc(item.photo)}" alt="${esc(item.title)}" width="400" height="280" />
         <div class="fw-tag">NO.${String(index + 1).padStart(2, '0')}</div>
       </button>
       <div class="fw-cap">${esc(item.title)}</div>
@@ -36,11 +36,11 @@ export function renderFootprints() {
     <div class="tl-year"><div class="tl-year-node"><img src="${CAMERA_ICON}" alt="" /></div><div class="tl-year-label num-hand">${group.year}</div></div>
     ${group.items.map((item) => `
       <button type="button" class="tl-film-card" data-action="open-trip" data-trip-id="${item.id}">
-        <div class="tl-film-photo"><img src="${item.photo}" alt="${esc(item.title)}" width="300" height="200" loading="lazy" /></div>
+        <div class="tl-film-photo"><img src="${esc(item.photo)}" alt="${esc(item.title)}" width="300" height="200" loading="lazy" /></div>
         <div class="tl-film-body">
           <div class="tl-film-title">${esc(item.title)}</div>
           <div class="tl-film-route">${esc(item.route)}</div>
-          <div class="tl-film-date num">${item.startDate} — ${item.endDate} · ${item.duration}</div>
+          <div class="tl-film-date num">${esc(item.startDate)} — ${esc(item.endDate)} · ${item.duration}</div>
         </div>
       </button>
     `).join('')}

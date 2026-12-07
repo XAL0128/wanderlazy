@@ -15,10 +15,22 @@ export async function loadTrips() {
   const index = await loadJson('trips/index.json');
   const loaded = await Promise.all(index.trips.map((name) => loadJson(`trips/${name}.json`)));
   trips.push(...loaded.map((trip) => {
-    trip.duration = calculateTripDuration(trip.startDate, trip.endDate, trip.year);
-    prepareDays(trip.days);
-    return trip;
+    return normalizeTrip(trip);
   }));
+}
+
+// 补齐没填的字段，页面渲染时不必逐处判断。以后编辑器改完数据也走这里。
+export function normalizeTrip(trip) {
+  trip.days = trip.days || [];
+  trip.expenses = trip.expenses || [];
+  trip.expenses.forEach((category) => { category.details = category.details || []; });
+  trip.companion = trip.companion || {};
+  trip.companion.groups = trip.companion.groups || [];
+  trip.companion.groups.forEach((group) => { group.items = group.items || []; });
+  trip.travellerCount = Math.max(1, Number(trip.travellerCount) || 1);
+  trip.duration = calculateTripDuration(trip.startDate, trip.endDate, trip.year);
+  prepareDays(trip.days);
+  return trip;
 }
 
 export function currentTrip() {
@@ -26,6 +38,7 @@ export function currentTrip() {
 }
 
 function calculateTripDuration(startDate, endDate, year) {
+  if (!startDate || !endDate) return '';
   const toUtcDate = (monthDay) => {
     const [month, day] = monthDay.split('.').map(Number);
     return Date.UTC(year, month - 1, day);
@@ -37,8 +50,15 @@ function calculateTripDuration(startDate, endDate, year) {
 function prepareDays(tripDays) {
   tripDays.forEach((day, index) => {
     day.index = index;
-    day.dayLabel = String(day.number).padStart(2, '0');
-    day.dateCity = day.city.split(' / ').pop();
+    day.date = day.date || '';
+    day.tags = day.tags || [];
+    day.blocks = day.blocks || [];
+    day.blocks.forEach((block) => {
+      if (block.type === 'hotel') { block.name = block.name || ''; block.address = block.address || ''; }
+      else block.items = block.items || [];
+    });
+    day.dayLabel = String(day.number || index + 1).padStart(2, '0');
+    day.dateCity = (day.city || '').split(' / ').pop();
   });
   return tripDays;
 }
