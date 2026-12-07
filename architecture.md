@@ -34,6 +34,10 @@
 
 在 `js/blocks/` 写一个 `render*(block)` 函数返回 HTML，在 `js/blocks/index.js` 的 `BLOCKS` 里登记。
 
+## 缓存版本号
+
+GitHub Pages 让浏览器缓存文件约 10 分钟。**改过 `js/` 或 `css/` 后，提交前运行 `python3 scripts/bump-version.py`**，否则访问者可能拿到新旧混合的文件（例如便签空白）。只改 `trips/*.json` 不需要。改数据结构时尤其要注意。
+
 ## 运行时架构
 
 单一 `state`（`js/state.js`）+ 状态变化后整页重渲染（`main.js` 的 `render()`）。点击事件只在 `root` 上委托一次，按 `data-action` 分发；新增交互时在元素上加 `data-action`，再到 `main.js` 加分支。弹窗和看图（`js/ui/overlays.js`）直接挂在 `body` 上，不走 `render()`。
