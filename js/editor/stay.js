@@ -1,8 +1,10 @@
 // 住宿便签：名称、地址、入住和离店日期。
 import { nextDate, weekdayOf } from '../store.js';
 import { esc } from '../ui/utils.js';
-import { hotelOn, sameHotel } from './changes.js';
+import { blockOn, same } from './changes.js';
 import { openSheet } from './sheet.js';
+
+const hotelOn = (raw, date) => blockOn(raw, date, 'hotel');
 
 // 返回包含这一天的整段连住 { first, last, hotel }（下标）。
 function stayAt(raw, date) {
@@ -10,8 +12,8 @@ function stayAt(raw, date) {
   if (!hotel) return null;
   let first = raw.days.findIndex((day) => day.date === date);
   let last = first;
-  while (first > 0 && sameHotel(hotelOn(raw, raw.days[first - 1].date), hotel)) first -= 1;
-  while (last < raw.days.length - 1 && sameHotel(hotelOn(raw, raw.days[last + 1].date), hotel)) last += 1;
+  while (first > 0 && same(hotelOn(raw, raw.days[first - 1].date), hotel)) first -= 1;
+  while (last < raw.days.length - 1 && same(hotelOn(raw, raw.days[last + 1].date), hotel)) last += 1;
   return { first, last, hotel };
 }
 
@@ -67,7 +69,7 @@ export function openStaySheet(raw, date, onSave) {
     const hotel = { type: 'hotel', name: name.value.trim(), address: address.value.trim() };
     if (!hotel.name) { error.textContent = '请填写名称。'; return; }
     const target = nights.slice(Number(checkIn.value), Number(checkOut.value));
-    const taken = target.filter((night) => !original.includes(night) && hotelOn(raw, night) && !sameHotel(hotelOn(raw, night), hotel));
+    const taken = target.filter((night) => !original.includes(night) && hotelOn(raw, night) && !same(hotelOn(raw, night), hotel));
     if (taken.length && !confirmed) {
       error.textContent = taken.map((night) => `${night} 已有「${hotelOn(raw, night).name}」`).join('；') + '。再点一次将替换。';
       done.textContent = '替换并完成';

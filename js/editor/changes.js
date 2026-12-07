@@ -1,58 +1,89 @@
-// 改动记录。一项改动 = { id, file, dates: { '09.29': { before, after } } }，before/after 是当天的住宿积木或 null。
-// 任意两项改动不会涉及同一天，所以可以单独勾选发布。
+// 改动记录。一项改动 = { id, file, type, dates: { '09.29': { before, after } } }，
+// type 是积木类型（'hotel' / 'transport'），before/after 是当天的该积木或 null。
+// 同一类型的任意两项改动不会涉及同一天，所以可以单独勾选发布。
 
 export const clone = (value) => JSON.parse(JSON.stringify(value));
 
-export const sameHotel = (a, b) => (!a && !b) || Boolean(a && b && a.name === b.name && a.address === b.address);
+// 比较内容时忽略字段顺序和空字段。
+function canon(value) {
+  if (Array.isArray(value)) return `[${value.map(canon).join(',')}]`;
+  if (value && typeof value === 'object') {
+    return `{${Object.keys(value).sort().filter((key) => value[key] !== '' && value[key] !== undefined).map((key) => `${key}:${canon(value[key])}`).join(',')}}`;
+  }
+  return JSON.stringify(value === undefined ? null : value);
+}
+export const same = (a, b) => canon(a || null) === canon(b || null);
 
-export function hotelOn(raw, date) {
+// 早期草稿里只有住宿，没有 type 字段。
+export const typeOf = (change) => change.type || 'hotel';
+export const TYPE_NAMES = { hotel: '住宿', transport: '大交通' };
+
+// 新增积木时按这个顺序插入。
+const ORDER = ['transport', 'hotel', 'timeline', 'note'];
+
+export function blockOn(raw, date, type) {
   const day = (raw.days || []).find((item) => item.date === date);
-  return (day && (day.blocks || []).find((block) => block.type === 'hotel')) || null;
+  return (day && (day.blocks || []).find((block) => block.type === type)) || null;
 }
 
-function setHotel(raw, date, hotel) {
+function setBlock(raw, date, type, value) {
   const day = (raw.days || []).find((item) => item.date === date);
   if (!day) return;
   const blocks = day.blocks || (day.blocks = []);
-  const at = blocks.findIndex((block) => block.type === 'hotel');
+  const at = blocks.findIndex((block) => block.type === type);
   if (at >= 0) blocks.splice(at, 1);
-  if (!hotel) return;
-  const afterTransport = blocks.map((block) => block.type).lastIndexOf('transport') + 1;
-  blocks.splice(at >= 0 ? at : afterTransport, 0, clone(hotel));
+  if (!value) return;
+  const later = blocks.findIndex((block) => ORDER.indexOf(block.type) > ORDER.indexOf(type));
+  blocks.splice(at >= 0 ? at : later >= 0 ? later : blocks.length, 0, clone(value));
 }
 
 export function applyChanges(raw, changes) {
-  changes.forEach((change) => Object.entries(change.dates).forEach(([date, { after }]) => setHotel(raw, date, after)));
+  changes.forEach((change) => Object.entries(change.dates).forEach(([date, { after }]) => setBlock(raw, date, typeOf(change), after)));
   return raw;
 }
 
-// 把一次编辑并进改动列表；碰到同一天的旧改动就合成一项。published 是已发布的原始数据。
-export function addEdit(changes, file, edits, published) {
-  const overlaps = (change) => change.file === file && Object.keys(change.dates).some((date) => date in edits);
+// 把一次编辑并进改动列表；碰到同类型、同一天的旧改动就合成一项。published 是已发布的原始数据。
+export function addEdit(changes, file, type, edits, published) {
+  const overlaps = (change) => change.file === file && typeOf(change) === type && Object.keys(change.dates).some((date) => date in edits);
   const dates = Object.assign({}, ...changes.filter(overlaps).map((change) => clone(change.dates)));
   Object.entries(edits).forEach(([date, after]) => {
-    const before = dates[date] ? dates[date].before : hotelOn(published, date);
+    const before = dates[date] ? dates[date].before : blockOn(published, date, type);
     dates[date] = { before, after };
   });
-  Object.keys(dates).forEach((date) => { if (sameHotel(dates[date].before, dates[date].after)) delete dates[date]; });
+  Object.keys(dates).forEach((date) => { if (same(dates[date].before, dates[date].after)) delete dates[date]; });
   const rest = changes.filter((change) => !overlaps(change));
-  if (Object.keys(dates).length) rest.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, file, dates });
+  if (Object.keys(dates).length) rest.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, file, type, dates });
   return rest;
 }
 
 // 线上内容既不是改动前、也不是改动后：说明别处改过。
 export function conflictDates(raw, change) {
   return Object.keys(change.dates).filter((date) => {
-    const now = hotelOn(raw, date);
-    return !sameHotel(now, change.dates[date].before) && !sameHotel(now, change.dates[date].after);
+    const now = blockOn(raw, date, typeOf(change));
+    return !same(now, change.dates[date].before) && !same(now, change.dates[date].after);
   });
 }
 
-export function describe(change) {
-  const dates = Object.keys(change.dates).sort();
+function describeHotel(dates, change) {
   const values = dates.map((date) => change.dates[date]);
   const verb = values.every((v) => !v.before) ? '新增' : values.every((v) => !v.after) ? '删除' : '修改';
   const names = [...new Set(values.map((v) => (v.after || v.before).name))].join('、');
   const range = dates.length > 1 ? `${dates[0]}～${dates[dates.length - 1]}` : dates[0];
   return `${range} 住宿${verb}：${names}`;
+}
+
+function describeTransport(dates, change) {
+  const legs = (side) => dates.flatMap((date) => ((change.dates[date][side] || {}).items || []).map((leg) => ({ key: date + canon(leg), name: leg.service })));
+  const before = legs('before');
+  const after = legs('after');
+  const removed = before.filter((old) => !after.some((leg) => leg.key === old.key));
+  const added = after.filter((leg) => !before.some((old) => old.key === leg.key));
+  const verb = !removed.length ? '新增' : !added.length ? '删除' : '修改';
+  const names = [...new Set((added.length ? added : removed).map((leg) => leg.name))].join('、');
+  return `${dates.join('、')} 大交通${verb}：${names}`;
+}
+
+export function describe(change) {
+  const dates = Object.keys(change.dates).sort();
+  return typeOf(change) === 'transport' ? describeTransport(dates, change) : describeHotel(dates, change);
 }

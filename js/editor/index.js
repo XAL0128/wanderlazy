@@ -3,9 +3,10 @@ import { state } from '../state.js';
 import { trips, normalizeTrip } from '../store.js';
 import { esc, showToast } from '../ui/utils.js';
 import { getToken, setToken, clearToken, verifyToken, readJson, writeJson, explain } from './github.js';
-import { clone, addEdit, applyChanges, conflictDates, describe, hotelOn, sameHotel } from './changes.js';
+import { clone, addEdit, applyChanges, conflictDates, describe, blockOn, same, typeOf, TYPE_NAMES } from './changes.js';
 import { openSheet, choose } from './sheet.js';
 import { openStaySheet } from './stay.js';
+import { openLegSheet } from './leg.js';
 
 // 暂存的草稿；以及防止页面意外关闭的自动备份。
 const DRAFT_KEY = 'wanderlazy-draft';
@@ -58,7 +59,7 @@ function prune(list) {
   return list.filter((change) => {
     const raw = published[change.file];
     if (!raw) return false;
-    Object.keys(change.dates).forEach((date) => { if (sameHotel(hotelOn(raw, date), change.dates[date].after)) delete change.dates[date]; });
+    Object.keys(change.dates).forEach((date) => { if (same(blockOn(raw, date, typeOf(change)), change.dates[date].after)) delete change.dates[date]; });
     return Object.keys(change.dates).length > 0;
   });
 }
@@ -165,13 +166,13 @@ async function publishSelected(ids) {
     const clashes = selected.flatMap((change) => {
       const dates = conflictDates(latest.data, change);
       // 记下线上的新内容：再点一次发布，就表示确认用本机版本替换。
-      dates.forEach((date) => { change.dates[date].before = hotelOn(latest.data, date); });
-      return dates;
+      dates.forEach((date) => { change.dates[date].before = blockOn(latest.data, date, typeOf(change)); });
+      return dates.map((date) => `${date} 的${TYPE_NAMES[typeOf(change)]}`);
     });
     published[file] = latest.data;
     if (clashes.length) {
       store(WORKING_KEY, changes);
-      throw new Error(`${clashes.join('、')} 的住宿在别处改过。再点一次发布会用你的版本替换；不想替换就取消勾选。`);
+      throw new Error(`${clashes.join('、')}在别处改过。再点一次发布会用你的版本替换；不想替换就取消勾选。`);
     }
     const next = applyChanges(clone(latest.data), selected);
     await writeJson(path, next, latest.sha, `网页编辑：${selected.map(describe).join('；')}`);
@@ -212,14 +213,17 @@ function openPublish() {
 }
 
 function handle(action, target) {
-  if (action === 'edit-stay') {
+  if (action === 'edit-stay' || action === 'edit-leg') {
     const file = names[state.tripIndex];
     const raw = applyChanges(clone(published[file]), changes.filter((change) => change.file === file));
-    openStaySheet(raw, target.dataset.date, (edits) => {
-      changes = addEdit(changes, file, edits, published[file]);
+    const commit = (type) => (edits) => {
+      changes = addEdit(changes, file, type, edits, published[file]);
       store(WORKING_KEY, changes);
       show(true);
-    });
+    };
+    const { date, index } = target.dataset;
+    if (action === 'edit-stay') openStaySheet(raw, date, commit('hotel'));
+    else openLegSheet(raw, date, index === undefined ? -1 : Number(index), commit('transport'));
   } else if (action === 'edit-save') { save(); redraw(); showToast('已暂存到本机'); }
   else if (action === 'edit-exit') exit();
   else if (action === 'edit-publish') openPublish();
