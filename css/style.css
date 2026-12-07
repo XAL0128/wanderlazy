@@ -179,15 +179,13 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .scr-hotel { background: var(--card); padding: 20px 24px; box-shadow: 0 8px 18px rgba(43,27,14,.14); margin-bottom: 22px; }
 .scr-hotel b { display: block; font-size: 16px; margin-bottom: 6px; }
 .scr-hotel span { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-.scr-hotel-copy { display: block; width: 100%; border: 0; color: var(--ink); text-align: left; cursor: pointer; transition: background .18s ease; }
-.scr-hotel-copy:focus-visible { outline: 2px solid var(--forest); outline-offset: -8px; }
-.scr-hotel-copy b, .scr-hotel-copy span { overflow-wrap: anywhere; }
 .scr-pin-icon { width: 13px; height: 13px; flex: none; opacity: .8; }
 @media (hover: hover) and (pointer: fine) {
-  .scr-hotel-copy:hover { background: #fff9ed; }
-  .scr-hotel-copy:hover b { color: var(--forest); }
 }
 
+.copy-text { display: inline; margin: 0; padding: 0; border: 0; background: none; font: inherit; letter-spacing: inherit; line-height: inherit; color: inherit; text-align: left; overflow-wrap: anywhere; min-width: 0; cursor: pointer; }
+.copy-text:active { color: var(--forest); }
+.copy-text:focus-visible { outline: 2px solid var(--forest); outline-offset: 2px; }
 .scr-copy-toast { position: fixed; left: 50%; bottom: max(34px, env(safe-area-inset-bottom)); z-index: 150; transform: translate(-50%, 6px); padding: 12px 22px; max-width: calc(100vw - 36px); width: max-content; border: 1px solid rgba(251,243,225,.2); border-radius: 5px; background: #37533df5; color: #fff9ed; box-shadow: 0 8px 28px #2b1b0e26; font-size: 14px; line-height: 1.5; text-align: center; pointer-events: none; opacity: 0; transition: opacity .45s ease, transform .3s ease; }
 .scr-copy-toast.is-visible { opacity: 1; transform: translate(-50%, 0); transition-duration: .16s; }
 .scr-copy-field { position: fixed; left: 0; top: 0; opacity: 0; width: 1px; height: 1px; padding: 0; border: 0; font-size: 16px; }
@@ -258,12 +256,10 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .comp-major-transport p { margin-top: 0; }
 .comp-major-transport p b { display: inline; font-size: 12px; font-weight: 700; }
 .comp-info-hotel { all: unset; box-sizing: border-box; display: block; width: 100%; color: var(--ink); text-align: left; }
-button.comp-info-hotel { cursor: pointer; }
-button.comp-info-hotel:focus-visible { outline: 2px solid var(--forest); outline-offset: 4px; }
 .comp-city-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
 .comp-city-tabs button { border: 0; background: transparent; color: var(--muted); font-size: 11px; padding: 6px 9px; cursor: pointer; border-radius: 2px; }
 .comp-city-tabs button[aria-pressed="true"] { background: var(--folder-color); color: #fff9ed; }
-.comp-hotel-card { display: block; width: 100%; padding: 14px 17px; border: 1px solid #a9822f45; border-left: 2px solid var(--folder-color); text-align: left; background: #fffaf0; color: var(--ink); cursor: pointer; }
+.comp-hotel-card { display: block; width: 100%; padding: 14px 17px; border: 1px solid #a9822f45; border-left: 2px solid var(--folder-color); text-align: left; background: #fffaf0; color: var(--ink); }
 .comp-hotel-date { display: block; font-size: 10px; color: var(--muted); margin-bottom: 8px; }
 .comp-hotel-card b { display: block; font-size: 17px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
 .comp-hotel-address { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; line-height: 1.6; color: var(--muted); margin-top: 8px; overflow-wrap: anywhere; }
@@ -284,7 +280,6 @@ button.comp-info-hotel:focus-visible { outline: 2px solid var(--forest); outline
 .comp-footnote span { font-size: 10px; }
 @media (hover: hover) and (pointer: fine) {
   .comp-folder summary:hover { background: #fffaf050; }
-  .comp-hotel-card:hover { background: #fffdf7; border-color: var(--folder-color); }
   .comp-travel-day:hover b { color: var(--forest); }
 }
 @media (max-width: 860px) {
@@ -331,7 +326,7 @@ button.comp-info-hotel:focus-visible { outline: 2px solid var(--forest); outline
 .scr-timeline-note { font-size: 12px; color: var(--muted); margin-top: 3px; }
 
 .scr-sticky { background: var(--card); padding: 18px 20px; box-shadow: 0 8px 18px rgba(43,27,14,.14); font-size: 15px; line-height: 1.6; color: var(--ink); display: flex; align-items: center; }
-.scr-note-map { display: block; width: 100%; }
+.scr-note-map { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .scr-note-map img { display: block; width: 100%; height: auto; }
 
 /* ===== Spending：打孔卡片索引 ===== */
@@ -342,7 +337,7 @@ button.comp-info-hotel:focus-visible { outline: 2px solid var(--forest); outline
 .spend-master-sub { font-size: 12px; color: var(--muted); margin-top: 6px; }
 
 .spend-stack { display: flex; flex-direction: column; align-items: center; padding-bottom: 10px; }
-.spend-card { all: unset; box-sizing: border-box; display: block; width: 92%; max-width: 640px; background: var(--card); padding: 16px 20px 16px 30px; box-shadow: 0 8px 18px rgba(43,27,14,.16); position: relative; margin-top: 18px; transform: rotate(var(--r, 0deg)); cursor: pointer; text-align: left; }
+.spend-card { all: unset; box-sizing: border-box; display: block; width: 92%; max-width: 640px; background: var(--card); padding: 16px 20px 16px 30px; box-shadow: 0 8px 18px rgba(43,27,14,.16); position: relative; margin-top: 18px; transform: rotate(var(--r, 0deg)); text-align: left; }
 .spend-card:first-child { margin-top: 28px; }
 .spend-card.open { transform: rotate(0deg); z-index: 5; box-shadow: 0 14px 30px rgba(43,27,14,.2); }
 .spend-tab { position: absolute; top: -14px; left: 24px; width: 64px; height: 20px; border-radius: 3px 3px 0 0; opacity: .92; }
@@ -351,7 +346,8 @@ button.comp-info-hotel:focus-visible { outline: 2px solid var(--forest); outline
 .spend-row b { font-size: 15px; }
 .spend-amt { font-size: 16px; font-weight: 700; }
 .spend-sub { font-size: 11px; color: var(--muted); margin-top: 4px; display: flex; align-items: center; gap: 4px; }
-.spend-chevron { font-size: 14px; transition: transform .2s ease; }
+.spend-toggle { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 36px; margin: -11px 0 -11px -6px; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; }
+.spend-chevron { display: inline-block; font-size: 18px; transition: transform .2s ease; }
 .spend-chevron.open { transform: rotate(90deg); }
 .spend-detail { margin-top: 14px; padding-top: 14px; border-top: 1px dashed rgba(43,27,14,.22); display: flex; flex-direction: column; gap: 10px; }
 .spend-detail-row { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
@@ -359,7 +355,7 @@ button.comp-info-hotel:focus-visible { outline: 2px solid var(--forest); outline
 .spend-detail-note { color: var(--muted); font-size: 11px; margin-top: 2px; }
 .spend-detail-amount { color: var(--red); flex: none; white-space: nowrap; }
 @media (hover: hover) and (pointer: fine) {
-  .spend-card:hover .spend-row b { color: var(--red); }
+  .spend-toggle:hover { color: var(--red); }
 }
 
 /* ===== Guide ===== */
@@ -391,8 +387,9 @@ button.comp-info-hotel:focus-visible { outline: 2px solid var(--forest); outline
   .scr-modal-confirm:hover { opacity: .85; }
 }
 
-.scr-lightbox-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(20,13,6,.88); padding: 24px; cursor: zoom-out; }
-.scr-lightbox-img { max-width: 100%; max-height: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+.scr-lightbox-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(20,13,6,.88); padding: 24px; cursor: zoom-out; overflow: hidden; touch-action: none; overscroll-behavior: contain; user-select: none; -webkit-user-select: none; }
+.scr-lightbox-img { max-width: 100%; max-height: 100%; box-shadow: 0 20px 50px rgba(0,0,0,.4); touch-action: none; -webkit-touch-callout: none; cursor: grab; }
+.scr-lightbox-close { position: absolute; top: max(12px, env(safe-area-inset-top)); right: 12px; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgba(251,243,225,.92); color: var(--ink); font-size: 24px; line-height: 1; cursor: pointer; }
 
 /* ===== Mobile ===== */
 @media (max-width: 860px) {

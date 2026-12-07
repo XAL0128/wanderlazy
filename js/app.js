@@ -104,18 +104,21 @@
     return copied;
   }
 
-  async function copyHotelAddress(dayIndex) {
-    const day = currentTrip().days[dayIndex];
-    if (!day || !hasHotelAddress(day)) return;
+  async function copyText(text, label) {
     let copied = false;
     try {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(day.hotelAddress);
+        await navigator.clipboard.writeText(text);
         copied = true;
       }
     } catch (_) { /* 在不支持 Clipboard API 的浏览器中尝试选区复制。 */ }
-    if (!copied) copied = copyWithSelection(day.hotelAddress);
-    showToast(copied ? '✓ 地址已复制' : '未能复制，请长按地址手动复制');
+    if (!copied) copied = copyWithSelection(text);
+    showToast(copied ? `✓ ${label}已复制` : '未能复制，请长按文字手动复制');
+  }
+
+  // 酒店名称和地址各自是独立的点击复制单位。
+  function copyable(text, label) {
+    return `<button type="button" class="copy-text" data-action="copy-text" data-copy="${esc(text)}" data-label="${label}" title="点击复制${label}" aria-label="复制${label}：${esc(text)}">${esc(text)}</button>`;
   }
 
   function currentTrip() {
@@ -252,11 +255,8 @@
       </div>
     `).join('');
 
-    const hasHotel = day.hotel !== '—';
-    const hotelContent = `<b>住宿 · ${esc(day.hotel)}</b><span><img class="scr-pin-icon" src="${PIN_ICON}" alt="" />${esc(day.hotelAddress)}</span>`;
-    const hotelHtml = !hasHotel ? '' : hasHotelAddress(day)
-      ? `<button type="button" class="scr-hotel scr-hotel-copy" data-action="copy-hotel" data-index="${day.index}" title="点击复制酒店地址" aria-label="复制 ${esc(day.hotel)} 的地址：${esc(day.hotelAddress)}">${hotelContent}</button>`
-      : `<div class="scr-hotel">${hotelContent}</div>`;
+    const copy = hasHotelAddress(day);
+    const hotelHtml = day.hotel === '—' ? '' : `<div class="scr-hotel"><b>住宿 · ${copy ? copyable(day.hotel, '酒店名称') : esc(day.hotel)}</b><span><img class="scr-pin-icon" src="${PIN_ICON}" alt="" />${copy ? copyable(day.hotelAddress, '地址') : esc(day.hotelAddress)}</span></div>`;
 
     return `
       <div class="scr-page">
@@ -281,7 +281,7 @@
         </div>
         <div class="scr-sticky">
           <div>☀ ${esc(day.reminder).replace(/\n/g, '<br />')}
-          ${day.reminderImage ? `<a class="scr-note-map" href="${esc(day.reminderImage)}" target="_blank" rel="noopener noreferrer" aria-label="打开今日路线高清地图（新窗口）"><img src="${esc(day.reminderImage)}" alt="${esc(day.reminderImageAlt || '今日路线地图')}" width="2620" height="1940" loading="lazy" decoding="async" /></a>` : ''}
+          ${day.reminderImage ? `<button type="button" class="scr-note-map" data-action="open-photo" data-src="${esc(day.reminderImage)}" data-alt="${esc(day.reminderImageAlt || '今日路线地图')}" aria-label="放大查看今日路线地图"><img src="${esc(day.reminderImage)}" alt="${esc(day.reminderImageAlt || '今日路线地图')}" width="2620" height="1940" loading="lazy" decoding="async" /></button>` : ''}
           </div>
         </div>
       </div>
@@ -305,13 +305,13 @@
         </div>
       ` : '';
       return `
-        <button type="button" class="spend-card${isOpen ? ' open' : ''}" style="--r:${CARD_ROTATIONS[i % CARD_ROTATIONS.length]}deg" data-action="toggle-expense" data-id="${category.id}" aria-expanded="${isOpen}">
+        <div class="spend-card${isOpen ? ' open' : ''}" style="--r:${CARD_ROTATIONS[i % CARD_ROTATIONS.length]}deg">
           <div class="spend-tab" style="background:${BUDGET_COLORS[category.id] || '#9a8a6a'}"></div>
           <div class="spend-hole"></div>
           <div class="spend-row"><b>${esc(category.name)}</b><span class="spend-amt num">${category.pending ? '待补充' : `¥${category.amountLabel}`}</span></div>
-          <div class="spend-sub num">${category.pending ? '暂无记录' : `占比 ${category.width}% · ${category.details.length} 笔`}<span class="spend-chevron ${isOpen ? 'open' : ''}">›</span></div>
+          <div class="spend-sub num">${category.pending ? '暂无记录' : `占比 ${category.width}% · ${category.details.length} 笔`}<button type="button" class="spend-toggle" data-action="toggle-expense" data-id="${category.id}" aria-expanded="${isOpen}" aria-label="${isOpen ? '收起' : '展开'}${esc(category.name)}明细"><span class="spend-chevron ${isOpen ? 'open' : ''}">›</span></button></div>
           ${detailHtml}
-        </button>
+        </div>
       `;
     }).join('');
 
@@ -399,7 +399,7 @@
       ${(content.majorTransport || []).map((item) => `<li><span class="comp-info-dot" aria-hidden="true">•</span><div><span class="comp-info-meta num">${esc(item.date)} · ${esc(item.time)}</span><p><b>${esc(item.service)}</b>，${esc(item.route)}</p></div></li>`).join('')}
     </ul>`;
     if (group === 'stay') return `<ul class="comp-info-list comp-stay-list">
-      ${staysFor(trip).map((stay) => `<li><span class="comp-info-dot" aria-hidden="true">•</span><button type="button" class="comp-info-hotel" data-action="copy-hotel" data-index="${stay.index}" title="点击复制酒店地址" aria-label="复制 ${esc(stay.hotel)} 的地址：${esc(stay.hotelAddress)}"><span class="comp-info-meta num">${esc(stay.checkIn)}～${esc(stay.checkOut)} · ${stay.lastIndex - stay.index + 1}晚</span><b>${esc(stay.hotel)}</b><p>${esc(stay.hotelAddress)}</p></button></li>`).join('')}
+      ${staysFor(trip).map((stay) => `<li><span class="comp-info-dot" aria-hidden="true">•</span><div class="comp-info-hotel"><span class="comp-info-meta num">${esc(stay.checkIn)}～${esc(stay.checkOut)} · ${stay.lastIndex - stay.index + 1}晚</span><b>${copyable(stay.hotel, '酒店名称')}</b><p>${copyable(stay.hotelAddress, '地址')}</p></div></li>`).join('')}
     </ul>`;
     return '';
   }
@@ -410,10 +410,10 @@
     const selected = state.selectedStay[trip.id] || 0;
     const stay = stays[selected] || stays[0];
     if (!stay) return '<p class="comp-note">酒店地址待补充。</p>';
-    return `<button type="button" class="comp-hotel-card" data-action="copy-hotel" data-index="${stay.index}" title="点击复制酒店地址" aria-label="复制 ${esc(stay.hotel)} 的地址：${esc(stay.hotelAddress)}">
+    return `<div class="comp-hotel-card">
       <span class="comp-hotel-date num">${stay.date}${stay.lastDate !== stay.date ? ` — ${stay.lastDate}` : ''} · 入住</span>
-      <b>${esc(stay.hotel)}</b><span class="comp-hotel-address"><img src="${PIN_ICON}" class="scr-pin-icon" alt="">${esc(stay.hotelAddress)}</span>
-    </button>`;
+      <b>${copyable(stay.hotel, '酒店名称')}</b><span class="comp-hotel-address"><img src="${PIN_ICON}" class="scr-pin-icon" alt="">${copyable(stay.hotelAddress, '地址')}</span>
+    </div>`;
   }
 
   function renderCompanionReference(group) {
@@ -424,7 +424,7 @@
       const pending = trip.days.filter((day) => day.hotel !== '—' && !hasHotelAddress(day));
       return `<div class="comp-city-tabs" role="group" aria-label="选择住宿">${stays.map((stay, index) => `<button type="button" data-action="select-stay" data-index="${index}" aria-pressed="${index === (state.selectedStay[trip.id] || 0)}">${esc(stay.dateCity)}${stays.filter((item) => item.dateCity === stay.dateCity).length > 1 ? ` · ${stay.date}` : ''}</button>`).join('')}</div>
         <div id="comp-stay-card">${renderStayCard()}</div>
-        <p class="comp-copy-hint">点击酒店卡片，即可复制地址。</p>
+        <p class="comp-copy-hint">点击酒店名称或地址，即可分别复制。</p>
         ${pending.length ? `<p class="comp-pending"><b>待落实</b>${pending.map((day) => `${day.date} ${esc(day.hotelAddress.replace(/^待定\s*·\s*/, ''))}`).join(' / ')}</p>` : ''}`;
     }
     if (group === 'transport') return `<div class="comp-travel-days">${content.transportDays.map((index) => {
@@ -539,6 +539,7 @@
     `);
   }
 
+  // 全站统一的图片查看器：悬浮在当前页面上，缩放/拖动只作用于图片本身。
   function openPhotoLightbox(src, alt) {
     const overlay = document.createElement('div');
     overlay.className = 'scr-lightbox-overlay';
@@ -546,9 +547,80 @@
     overlay.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-label', alt || '照片预览');
     overlay.tabIndex = -1;
-    overlay.innerHTML = `<img class="scr-lightbox-img" src="${src}" alt="${esc(alt)}" />`;
-    const close = makeOverlayCloser(overlay, overlay);
-    overlay.addEventListener('click', close);
+    overlay.innerHTML = `<img class="scr-lightbox-img" src="${esc(src)}" alt="${esc(alt)}" draggable="false" /><button type="button" class="scr-lightbox-close" aria-label="关闭">×</button>`;
+    const img = overlay.querySelector('img');
+    const pointers = new Map();
+    let scale = 1, x = 0, y = 0;
+    let downTarget = null, moved = false, travel = 0, tapTimer = null;
+
+    const apply = () => {
+      const maxX = Math.max(0, (img.offsetWidth * scale - overlay.clientWidth) / 2);
+      const maxY = Math.max(0, (img.offsetHeight * scale - overlay.clientHeight) / 2);
+      x = Math.max(-maxX, Math.min(maxX, x));
+      y = Math.max(-maxY, Math.min(maxY, y));
+      img.style.transform = `translate(${x}px, ${y}px) scale(${scale})`;
+    };
+    // 以屏幕上的 (px, py) 为中心缩放。
+    const zoomTo = (next, px, py) => {
+      const clamped = Math.max(1, Math.min(6, next));
+      const cx = px - overlay.clientWidth / 2;
+      const cy = py - overlay.clientHeight / 2;
+      x = cx - (cx - x) * (clamped / scale);
+      y = cy - (cy - y) * (clamped / scale);
+      scale = clamped;
+      apply();
+    };
+    const pinch = () => {
+      const [a, b] = [...pointers.values()];
+      return { d: Math.hypot(a.x - b.x, a.y - b.y), x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    };
+
+    overlay.addEventListener('pointerdown', (e) => {
+      if (!pointers.size) { downTarget = e.target; moved = false; travel = 0; }
+      else moved = true;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      overlay.setPointerCapture(e.pointerId);
+    });
+    overlay.addEventListener('pointermove', (e) => {
+      const last = pointers.get(e.pointerId);
+      if (!last) return;
+      const before = pointers.size === 2 ? pinch() : null;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const dx = e.clientX - last.x, dy = e.clientY - last.y;
+      travel += Math.abs(dx) + Math.abs(dy);
+      if (travel > 8) moved = true;
+      if (before) {
+        const after = pinch();
+        x += after.x - before.x;
+        y += after.y - before.y;
+        if (before.d) zoomTo(scale * (after.d / before.d), after.x, after.y);
+      } else if (pointers.size === 1) { x += dx; y += dy; apply(); }
+    });
+    const release = (e) => pointers.delete(e.pointerId);
+    overlay.addEventListener('pointerup', release);
+    overlay.addEventListener('pointercancel', release);
+
+    // 阻止浏览器把手势用在整个网页上（含 iOS Safari 与触控板捏合）。
+    ['touchmove', 'gesturestart', 'gesturechange'].forEach((type) => overlay.addEventListener(type, (e) => e.preventDefault(), { passive: false }));
+    overlay.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      zoomTo(scale * Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.002)), e.clientX, e.clientY);
+    }, { passive: false });
+
+    const closeOverlay = makeOverlayCloser(overlay, overlay);
+    const close = () => { clearTimeout(tapTimer); closeOverlay(); };
+    // 单击关闭，双击放大/还原；放大状态下单击图片不关闭。
+    overlay.addEventListener('click', (e) => {
+      const target = e.detail === 0 ? e.target : downTarget;
+      if (target !== img) { if (!moved || e.detail === 0) close(); return; }
+      if (moved) return;
+      if (tapTimer) {
+        clearTimeout(tapTimer);
+        tapTimer = null;
+        if (scale > 1) { scale = 1; apply(); }
+        else zoomTo(2.5, e.clientX, e.clientY);
+      } else tapTimer = setTimeout(() => { tapTimer = null; if (scale === 1) close(); }, 280);
+    });
     document.body.appendChild(overlay);
   }
 
@@ -573,7 +645,7 @@
     else if (action === 'date-prev') moveDay(-1);
     else if (action === 'date-next') moveDay(1);
     else if (action === 'toggle-expense') { const id = target.dataset.id; state.activeExpenseId = state.activeExpenseId === id ? '' : id; render(); }
-    else if (action === 'copy-hotel') copyHotelAddress(Number(target.dataset.index));
+    else if (action === 'copy-text') copyText(target.dataset.copy, target.dataset.label);
     else if (action === 'select-stay') {
       state.selectedStay[currentTrip().id] = Number(target.dataset.index);
       root.querySelectorAll('[data-action="select-stay"]').forEach((button) => button.setAttribute('aria-pressed', button === target));
