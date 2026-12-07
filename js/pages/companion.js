@@ -34,7 +34,7 @@ export function renderGuide() {
   const checked = checksFor(trip.id);
   const tasks = tasksOf(trip);
   const completed = tasks.filter((task) => checked.has(task.id)).length;
-  const openFolders = state.openFolders[trip.id] || (state.openFolders[trip.id] = new Set([groups[0].id]));
+  const openFolders = state.openFolders[trip.id] || (state.openFolders[trip.id] = new Set());
   const cardsHtml = groups.map((group, index) => {
     const isInfo = Boolean(group.type);
     const { items } = group;
