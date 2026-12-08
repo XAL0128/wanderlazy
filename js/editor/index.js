@@ -2,12 +2,13 @@
 import { state } from '../state.js';
 import { trips, normalizeTrip } from '../store.js';
 import { esc, showToast } from '../ui/utils.js';
-import { getToken, setToken, clearToken, verifyToken, readJson, writeJson, explain } from './github.js';
+import { getToken, setToken, clearToken, verifyToken, readJson, writeJson, uploadFile, explain } from './github.js';
 import { clone, addEdit, applyChanges, conflictDates, describe, blockOn, same, typeOf, TYPE_NAMES } from './changes.js';
 import { openSheet, choose } from './sheet.js';
 import { openStaySheet } from './stay.js';
 import { openLegSheet } from './leg.js';
 import { openPlanSheet } from './plan.js';
+import { openNoteSheet } from './note.js';
 
 // 暂存的草稿；以及防止页面意外关闭的自动备份。
 const DRAFT_KEY = 'wanderlazy-draft';
@@ -18,6 +19,8 @@ let names = [];
 let published = {};
 let changes = [];
 let entering = false;
+// 本次刚传上去的图片。网站部署完成前，页面继续用本机内容显示。
+const uploaded = new Map();
 
 function load(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch (_) { return null; }
@@ -27,7 +30,7 @@ function store(key, value) {
     // 空列表也要记下来（表示“已经撤销了全部改动”），只有 null 才删除。
     if (value) localStorage.setItem(key, JSON.stringify(value));
     else localStorage.removeItem(key);
-  } catch (_) { showToast('本机存储不可用，请直接发布'); }
+  } catch (_) { showToast('本机草稿存不下了，请先发布'); }
 }
 const unsaved = () => JSON.stringify(changes) !== JSON.stringify(load(DRAFT_KEY) || []);
 
@@ -41,7 +44,10 @@ function redraw() {
 function show(withChanges) {
   trips.splice(0, trips.length, ...names.map((name) => {
     const raw = clone(published[name]);
-    return normalizeTrip(withChanges ? applyChanges(raw, changes.filter((change) => change.file === name)) : raw);
+    const trip = normalizeTrip(withChanges ? applyChanges(raw, changes.filter((change) => change.file === name)) : raw);
+    trip.days.flatMap((day) => day.blocks).filter((block) => block.type === 'note').flatMap((block) => block.items)
+      .forEach((item) => { if (uploaded.has(item.image)) item.image = uploaded.get(item.image); });
+    return trip;
   }));
   const trip = trips[state.tripIndex] || trips[(state.tripIndex = 0)];
   state.dayIndex = Math.min(state.dayIndex, Math.max(trip.days.length - 1, 0));
@@ -158,6 +164,24 @@ async function menu() {
   if (answer === 'forget') { clearToken(); leave(); showToast('已移除本机令牌'); }
 }
 
+// 把改动里还在本机的图片传到 assets/notes/，返回换成路径后的副本（草稿本身不动，失败可重试）。
+async function uploadImages(selected) {
+  const ready = clone(selected);
+  const items = ready.filter((change) => typeOf(change) === 'note')
+    .flatMap((change) => Object.values(change.dates)).flatMap(({ after }) => (after ? after.items : []));
+  for (const item of items) {
+    if (!String(item.image || '').startsWith('data:')) continue;
+    const data = item.image.split(',')[1];
+    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(data));
+    const name = Array.from(new Uint8Array(hash).slice(0, 8), (byte) => byte.toString(16).padStart(2, '0')).join('');
+    const path = `assets/notes/${name}.webp`;
+    await uploadFile(path, data, '网页编辑：上传便签图片');
+    uploaded.set(path, item.image);
+    item.image = path;
+  }
+  return ready;
+}
+
 async function publishSelected(ids) {
   const files = [...new Set(changes.filter((change) => ids.includes(change.id)).map((change) => change.file))];
   for (const file of files) {
@@ -175,7 +199,7 @@ async function publishSelected(ids) {
       store(WORKING_KEY, changes);
       throw new Error(`${clashes.join('、')}在别处改过。再点一次发布会用你的版本替换；不想替换就取消勾选。`);
     }
-    const next = applyChanges(clone(latest.data), selected);
+    const next = applyChanges(clone(latest.data), await uploadImages(selected));
     await writeJson(path, next, latest.sha, `网页编辑：${selected.map(describe).join('；')}`);
     published[file] = next;
     changes = changes.filter((change) => !selected.includes(change));
@@ -214,7 +238,8 @@ function openPublish() {
 }
 
 function handle(action, target) {
-  if (action === 'edit-stay' || action === 'edit-leg' || action === 'edit-plan') {
+  const sheets = { 'edit-leg': [openLegSheet, 'transport'], 'edit-plan': [openPlanSheet, 'timeline'], 'edit-note': [openNoteSheet, 'note'] };
+  if (action === 'edit-stay' || sheets[action]) {
     const file = names[state.tripIndex];
     const raw = applyChanges(clone(published[file]), changes.filter((change) => change.file === file));
     const commit = (type) => (edits) => {
@@ -225,7 +250,7 @@ function handle(action, target) {
     const { date, index } = target.dataset;
     if (action === 'edit-stay') openStaySheet(raw, date, commit('hotel'));
     else {
-      const [open, type] = action === 'edit-leg' ? [openLegSheet, 'transport'] : [openPlanSheet, 'timeline'];
+      const [open, type] = sheets[action];
       open(raw, date, index === undefined ? -1 : Number(index), commit(type));
     }
   } else if (action === 'edit-save') { save(); redraw(); showToast('已暂存到本机'); }

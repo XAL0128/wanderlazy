@@ -330,10 +330,11 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .scr-timeline-note ul, .scr-timeline-note ol { margin: 0; padding-left: 1.5em; }
 
 .scr-sticky { background: var(--card); padding: 18px 20px; box-shadow: 0 8px 18px rgba(43,27,14,.14); font-size: 15px; line-height: 1.6; color: var(--ink); display: flex; align-items: center; }
-.scr-sticky ul { list-style: none; margin: 0; padding: 0; width: 100%; }
-.scr-sticky li { display: flex; gap: 8px; }
-.scr-sticky li + li { margin-top: 10px; }
-.scr-sticky li > div { flex: 1; min-width: 0; }
+.scr-sticky > ul { list-style: none; margin: 0; padding: 0; width: 100%; }
+.scr-sticky > ul > li { display: flex; gap: 8px; }
+.scr-sticky > ul > li + li { margin-top: 10px; }
+.scr-note-text { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.scr-note-text ul, .scr-note-text ol { margin: 0; padding-left: 1.5em; }
 .scr-note-map { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
 .scr-note-map img { display: block; width: 100%; height: auto; }
 
@@ -454,6 +455,14 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .ed-rich { min-height: 96px; max-height: 220px; overflow-y: auto; padding: 8px 10px; border: 1px dashed var(--gold); font-size: 16px; line-height: 1.7; overflow-wrap: anywhere; outline: none; }
 .ed-rich:focus { border-style: solid; }
 .ed-rich ul, .ed-rich ol { margin: 0; padding-left: 1.5em; }
+.scr-sticky.ed-sticky { flex-direction: column; align-items: stretch; }
+.scr-sticky .ed-pencil { position: static; flex: none; margin: -4px -8px 0 0; }
+.ed-add.ed-add-note { margin: 14px 0 0; padding: 9px; }
+.ed-sheet .ed-add.ed-add-image { margin: 4px 0 0; padding: 12px; border: 1.5px dashed var(--gold); color: var(--muted); }
+.ed-image { display: flex; align-items: flex-end; gap: 8px; margin-top: 6px; }
+.ed-image img { max-width: 55%; max-height: 120px; }
+.ed-sheet .ed-image button { color: var(--forest); padding: 6px 8px; }
+.ed-sheet .ed-image .ed-danger { color: var(--red); padding-left: 8px; }
 .ed-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .ed-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(43,27,14,.45); }
 .ed-sheet { position: relative; width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; background: var(--card); color: var(--ink); padding: 28px 22px 20px; box-shadow: 0 20px 40px rgba(43,27,14,.3); outline: none; }
@@ -461,6 +470,7 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .ed-sheet h2 { margin: 0 0 16px; text-align: center; font-size: 17px; }
 .ed-sheet label { display: block; margin-bottom: 12px; font-size: 12px; color: var(--muted); }
 .ed-sheet input:not([type="checkbox"]), .ed-sheet select { display: block; width: 100%; margin-top: 2px; padding: 6px 0; border: 0; border-bottom: 1px dashed var(--gold); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; }
+.ed-sheet input[type="file"] { display: none; }
 .ed-sheet .ed-check { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; color: var(--ink); }
 .ed-check input { width: 18px; height: 18px; flex: none; margin: 2px 0 0; accent-color: var(--forest); }
 .ed-check small { display: block; color: var(--muted); font-size: 12px; }

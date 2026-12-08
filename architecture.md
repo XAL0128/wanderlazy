@@ -24,7 +24,7 @@
 | `transport` | 一天一块，`items[]` 每段一项：`service / time / route`，随行页自动汇总 |
 | `hotel` | `name`、`address`（没有住宿就不写这块） |
 | `timeline` | `items[]`：`time / title / note`；`note` 支持简单格式（`js/ui/richtext.js`）：`**加粗**`、`*斜体*`、行首 `• ` 无序项、行首 `1. ` 有序项，记号当普通字符时写 `\*` |
-| `note` | `items[]` 每条一项：`text`，可选 `image`、`imageAlt` |
+| `note` | `items[]` 每条一项：`text`，可选 `image`、`imageAlt`；`text` 支持和今日安排备注相同的简单格式 |
 
 **随行页**：「大交通」和「酒店」由各天的 `transport`、`hotel` 积木自动汇总（没有内容就不显示），不要在别处重复填写。`companion.groups[]` 只写手动清单：`id / name / en / note / items[]`（`id / title`）。
 
@@ -47,8 +47,9 @@ GitHub Pages 让浏览器缓存文件约 10 分钟。**改过 `js/` 或 `css/` �
 - 改动记录见 `changes.js`：每项改动记着涉及日期的 before / after，互不重叠，可单独发布；线上内容与 before 不符即视为冲突。
 - 弹窗居中；发布成功后自动退出编辑模式。
 - `暂存` 写草稿（`wanderlazy-draft`）；未暂存的改动另有自动备份（`wanderlazy-working`），意外关闭后可找回。
-- 今日安排按所在的 Day 编辑，弹窗没有日期项；新增或改了时间后自动排序（钟点按先后，“上午”“下午”等按大致时段，认不出的排最后）。备注框是 `contenteditable`，用 `readRich` 读回成带记号的纯文字，没改过就保留原字符串。
-- 目前可编辑住宿（`stay.js`）、大交通（`leg.js`）和今日安排（`plan.js`）。再加积木时：写一个弹窗返回 `{ 日期: 积木或 null }`，在 `changes.js` 补类型名和清单描述，渲染函数里加编辑入口。
+- 今日安排按所在的 Day 编辑，弹窗没有日期项；新增或改了时间后自动排序（钟点按先后，“上午”“下午”等按大致时段，认不出的排最后）。备注框（`richbox.js`，和便签内容共用）是 `contenteditable`，用 `readRich` 读回成带记号的纯文字，没改过就保留原字符串。
+- 便签图片：浏览器里缩到长边 2000px 并转 WebP（`image.js`，同时去掉原图的拍摄地点等信息），草稿里先以 data URL 存本机，发布时传到 `assets/notes/<内容哈希>.webp` 再写 JSON。苹果的浏览器导不出 WebP，那里不提供添加图片（用户决定不引入额外的转换组件）。仓库公开，发布过的图片即使移除，历史里仍在。
+- 目前可编辑住宿（`stay.js`）、大交通（`leg.js`）、今日安排（`plan.js`）和便签（`note.js`）。再加积木时：写一个弹窗返回 `{ 日期: 积木或 null }`，在 `changes.js` 补类型名和清单描述，渲染函数里加编辑入口。
 
 ## 运行时架构
 

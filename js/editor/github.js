@@ -47,3 +47,13 @@ export async function writeJson(path, data, sha, message) {
   const content = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));
   await request(`/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message, content, sha, branch: BRANCH }) });
 }
+
+// 上传图片等二进制文件。文件名按内容生成，已经传过就跳过。
+export async function uploadFile(path, base64, message) {
+  try {
+    await request(`/contents/${path}?ref=${BRANCH}`);
+  } catch (error) {
+    if (error.status !== 404) throw error;
+    await request(`/contents/${path}`, { method: 'PUT', body: JSON.stringify({ message, content: base64, branch: BRANCH }) });
+  }
+}
