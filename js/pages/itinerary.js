@@ -48,7 +48,7 @@ function renderDayRail() {
         `).join('')}
       </div>
       <button type="button" class="scr-rail-arrow" data-action="date-next" aria-label="后一天">&rsaquo;</button>
-      ${state.editor ? '<button type="button" class="ed-rail-add" data-action="edit-days" aria-label="编辑时间轴">＋</button>' : ''}
+      ${state.editor ? `<button type="button" class="ed-rail-add" data-action="edit-days" aria-label="编辑每日城市">${PENCIL}</button>` : ''}
     </div>
   `;
 }
@@ -56,7 +56,7 @@ function renderDayRail() {
 export function renderItinerary() {
   const trip = currentTrip();
   const day = trip.days[state.dayIndex];
-  if (!day) return `<div class="scr-page"><div class="scr-itin-head"><button type="button" class="scr-trip-picker" data-action="open-trip-picker">${esc(trip.title)} <span>▾</span></button><div class="scr-itin-duration">还没有行程</div></div>${state.editor ? '<button type="button" class="ed-add" data-action="edit-days">＋ 添加日期</button>' : ''}</div>`;
+  if (!day) return `<div class="scr-page"><div class="scr-itin-head"><button type="button" class="scr-trip-picker" data-action="open-trip-picker">${esc(trip.title)} <span>▾</span></button><div class="scr-itin-duration">还没有行程</div></div></div>`;
   const tagsHtml = day.tags.map((tag) => `<span>${esc(tag)}</span>`).join('');
 
   return `

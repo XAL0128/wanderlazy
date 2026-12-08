@@ -13,7 +13,7 @@
 
 ## 目录结构
 
-- `trips/` — 旅行内容，一趟旅行一个 JSON；`index.json` 决定展示顺序
+- `trips/` — 旅行内容，一趟旅行一个 JSON；`index.json` 列出有哪些旅行，`wall.json` 是胶片墙照片
 - `js/blocks/` — 行程页的积木（住宿、时间线、便签）
 - `js/pages/` — 足迹、行程、花销、随行四个页面
 - `js/main.js`、`store.js`、`state.js`、`ui/` — 入口、数据读取、页面状态、弹窗等通用件

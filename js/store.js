@@ -1,8 +1,10 @@
 // 数据层：从 trips/ 读取每趟旅行，并提供所有页面共用的计算。
-// 新增旅行：在 trips/ 加一个 JSON，再把文件名写进 trips/index.json。
+// 网页编辑可以新建旅行；手动新增则在 trips/ 加一个 JSON，再把文件名写进 trips/index.json。
 import { state } from './state.js';
 
 export const trips = [];
+// 胶片墙的照片，和旅行无关。
+export const wall = [];
 
 async function loadJson(path) {
   const response = await fetch(path, { cache: 'no-cache' });
@@ -14,10 +16,13 @@ async function loadJson(path) {
 export async function loadTrips() {
   const index = await loadJson('trips/index.json');
   const loaded = await Promise.all(index.trips.map((name) => loadJson(`trips/${name}.json`)));
-  trips.push(...loaded.map((trip) => {
-    return normalizeTrip(trip);
-  }));
+  trips.push(...loaded.map(normalizeTrip));
+  wall.push(...(await loadJson('trips/wall.json')).photos);
 }
+
+// 新的在前。
+export const startKey = (trip) => `${trip.year}-${trip.startDate}`;
+export const sortedTrips = () => [...trips].sort((a, b) => startKey(b).localeCompare(startKey(a)));
 
 // 补齐没填的字段，页面渲染时不必逐处判断。以后编辑器改完数据也走这里。
 export function normalizeTrip(trip) {

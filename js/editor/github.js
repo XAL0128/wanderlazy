@@ -42,6 +42,10 @@ export async function readJson(path) {
   return { data: JSON.parse(new TextDecoder().decode(bytes)), sha: file.sha };
 }
 
+export async function deleteFile(path, sha, message) {
+  await request(`/contents/${path}`, { method: 'DELETE', body: JSON.stringify({ message, sha, branch: BRANCH }) });
+}
+
 export async function writeJson(path, data, sha, message) {
   const bytes = new TextEncoder().encode(`${JSON.stringify(data, null, 2)}\n`);
   const content = btoa(Array.from(bytes, (b) => String.fromCharCode(b)).join(''));

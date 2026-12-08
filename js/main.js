@@ -1,6 +1,6 @@
 // 入口：组装页面、分发点击事件。
 import { state, root } from './state.js';
-import { trips, loadTrips, currentTrip } from './store.js';
+import { trips, sortedTrips, loadTrips, currentTrip } from './store.js';
 import { esc, copyText } from './ui/utils.js';
 import { openModal, openPhotoLightbox } from './ui/overlays.js';
 import { renderFootprints, showStatModal } from './pages/footprints.js';
@@ -33,6 +33,8 @@ function render() {
   // 变成「瞬间跳回最左边，再从头平滑滚动到目标日期」，越靠右的日期跳动感越明显。
   const prevRail = document.getElementById('scr-dayrail');
   const prevScrollLeft = prevRail ? prevRail.scrollLeft : null;
+  const prevStrip = root.querySelector('.fw-strip');
+  const stripLeft = prevStrip ? prevStrip.scrollLeft : 0;
 
   let bodyHtml;
   if (state.activeTab === 'footprints') bodyHtml = renderFootprints();
@@ -42,6 +44,8 @@ function render() {
 
   root.innerHTML = (state.editor ? state.editor.toolbar() : '') + renderNav() + bodyHtml;
   preserveItineraryEdges();
+  const strip = root.querySelector('.fw-strip');
+  if (strip) strip.scrollLeft = stripLeft;
 
   if (state.activeTab === 'itinerary') {
     const rail = document.getElementById('scr-dayrail');
@@ -71,7 +75,7 @@ function moveDay(direction) {
 function openTripPicker() {
   openModal(`
     <div class="scr-modal-title">切换旅程 ✦</div>
-    ${trips.map((item) => `<button type="button" class="scr-modal-option" data-trip-id="${esc(item.id)}">${esc(item.title)}</button>`).join('')}
+    ${sortedTrips().map((item) => `<button type="button" class="scr-modal-option" data-trip-id="${esc(item.id)}">${esc(item.title)}</button>`).join('')}
     <button type="button" class="scr-modal-confirm" data-action="close-modal">取消</button>
   `, (e, overlay) => {
     const option = e.target.closest('.scr-modal-option');

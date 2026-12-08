@@ -4,7 +4,7 @@ import { readRich } from '../ui/richtext.js';
 import { blockOn } from './changes.js';
 import { openSheet } from './sheet.js';
 import { richBox, bindRichBox } from './richbox.js';
-import { canMakeWebp, toWebp } from './image.js';
+import { bindImageField, imageFieldHtml } from './image.js';
 
 const asBlock = (items) => (items.length ? { type: 'note', items } : null);
 
@@ -14,7 +14,7 @@ export function openNoteSheet(raw, date, index, onSave) {
 
   const { form, close } = openSheet(item ? '编辑便签' : '添加便签', `
     ${richBox('内容', item && item.text)}
-    <div class="ed-field"><span>图片</span><div data-image></div><input type="file" accept="image/*" data-file hidden></div>
+    ${imageFieldHtml('图片')}
     <p class="ed-error" data-error role="alert"></p>
     <div class="ed-actions">
       ${item ? '<button type="button" class="ed-danger" data-delete>删除这一条</button>' : '<span></span>'}
@@ -24,38 +24,12 @@ export function openNoteSheet(raw, date, index, onSave) {
   const editor = bindRichBox(form);
   const opened = readRich(editor);
   const error = form.querySelector('[data-error]');
-  const area = form.querySelector('[data-image]');
-  const file = form.querySelector('[data-file]');
-  const available = canMakeWebp();
-  let image = (item && item.image) || '';
-  let busy = false;
-
-  const showImage = () => {
-    if (busy) area.innerHTML = '<p class="ed-hint">处理中…</p>';
-    else if (image) area.innerHTML = `<div class="ed-image"><img src="${esc(image)}" alt="">${available ? '<button type="button" data-pick>更换</button>' : ''}<button type="button" class="ed-danger" data-remove>移除</button></div>`;
-    else area.innerHTML = available ? '<button type="button" class="ed-add ed-add-image" data-pick>＋ 添加图片</button>' : '<p class="ed-hint">这个浏览器不能添加图片，请用电脑上的 Chrome 或 Edge。</p>';
-  };
-  showImage();
-  area.addEventListener('click', (e) => {
-    if (e.target.closest('[data-pick]')) file.click();
-    if (e.target.closest('[data-remove]')) { image = ''; showImage(); }
-  });
-  file.addEventListener('change', async () => {
-    const [chosen] = file.files;
-    file.value = '';
-    if (!chosen) return;
-    busy = true;
-    error.textContent = '';
-    showImage();
-    try { image = await toWebp(chosen); }
-    catch (_) { error.textContent = '读不了这张图片，请换一张 JPG 或 PNG。'; }
-    busy = false;
-    showImage();
-  });
+  const picture = bindImageField(form, item && item.image, (message) => { error.textContent = message; });
   editor.addEventListener('input', () => { error.textContent = ''; });
 
   form.addEventListener('submit', () => {
-    if (busy) { error.textContent = '图片还在处理，稍等一下。'; return; }
+    if (picture.busy) { error.textContent = '图片还在处理，稍等一下。'; return; }
+    const image = picture.value;
     const read = readRich(editor);
     // 内容没动过就原样保留。
     const text = item && read === opened ? item.text || '' : read;

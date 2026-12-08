@@ -5,6 +5,9 @@
 // 新增或改动时另记完整日期 on（YYYY-MM-DD）。一趟旅行的时间轴改动合成一项。
 // 花销不按天记：'expense' 的键是类别 id，值是 { name, items }；'travellers' 的键固定为 travellers，值是 { count }。
 // 'checklist' 的键是随行清单 id，值是 { name, note, items }，null 表示没有这个清单。
+// 足迹页：'info' 的键固定为 info，值是旅行的 { title, countries, cities, route, photo }；
+// 'photo' 指胶片墙（file 固定为 wall），键是照片 id，值是 { src, date, place }。
+// 'newtrip' / 'removetrip' 的键固定为 trip，值是整趟旅行。没发布的新旅行，后续编辑直接并进它的 after（foldEdit）。
 // 同一类型的任意两项改动不会涉及同一天，所以可以单独勾选发布。
 
 import { yearOf } from '../store.js';
@@ -23,9 +26,11 @@ export const same = (a, b) => canon(a || null) === canon(b || null);
 
 // 早期草稿里只有住宿，没有 type 字段。
 export const typeOf = (change) => change.type || 'hotel';
-export const TYPE_NAMES = { hotel: '住宿', transport: '大交通', timeline: '今日安排', note: '便签', overview: '当天总览', days: '时间轴', expense: '花销', travellers: '同行人数', checklist: '清单' };
+export const TYPE_NAMES = { hotel: '住宿', transport: '大交通', timeline: '今日安排', note: '便签', overview: '当天总览', days: '时间轴', expense: '花销', travellers: '同行人数', checklist: '清单', info: '旅行信息', photo: '胶片墙', newtrip: '新建旅行', removetrip: '删除旅行' };
 // 这几类的键不是日期。
-export const isDated = (change) => !['expense', 'travellers', 'checklist'].includes(typeOf(change));
+export const isDated = (change) => !['expense', 'travellers', 'checklist', 'info', 'photo', 'newtrip', 'removetrip'].includes(typeOf(change));
+// 整趟旅行的增删，不走逐项套用。
+export const isWholeTrip = (change) => ['newtrip', 'removetrip'].includes(typeOf(change));
 
 // 新增积木时按这个顺序插入。
 const ORDER = ['transport', 'hotel', 'timeline', 'note'];
@@ -37,7 +42,16 @@ const categoryOn = (raw, id) => (raw.expenses || []).find((category) => category
 
 const groupsIn = (raw) => (raw.companion && raw.companion.groups) || [];
 
+const INFO_FIELDS = { title: '名称', countries: '国家/地区', cities: '城市', photo: '封面照片' };
+export const infoOf = (raw) => ({ title: raw.title || '', countries: raw.countries || [], cities: raw.cities || [], route: raw.route || '', photo: raw.photo || '' });
+
 export function blockOn(raw, date, type) {
+  if (type === 'newtrip' || type === 'removetrip') return raw;
+  if (type === 'info') return infoOf(raw);
+  if (type === 'photo') {
+    const photo = (raw.photos || []).find((item) => item.id === date);
+    return photo ? { src: photo.src, date: photo.date, place: photo.place || '' } : null;
+  }
   if (type === 'checklist') {
     const group = groupsIn(raw).find((item) => item.id === date);
     return group ? { name: group.name, note: group.note || '', items: group.items || [] } : null;
@@ -58,6 +72,15 @@ export function blockOn(raw, date, type) {
 }
 
 function setBlock(raw, date, type, value) {
+  if (type === 'info') { Object.assign(raw, clone(value)); return; }
+  if (type === 'photo') {
+    const photos = raw.photos || (raw.photos = []);
+    const at = photos.findIndex((item) => item.id === date);
+    if (!value) { if (at >= 0) photos.splice(at, 1); }
+    else if (at >= 0) Object.assign(photos[at], value);
+    else photos.push({ id: date, ...value });
+    return;
+  }
   if (type === 'checklist') {
     const companion = raw.companion || (raw.companion = {});
     const groups = companion.groups || (companion.groups = []);
@@ -106,9 +129,17 @@ export function applyChanges(raw, changes) {
   // 先处理时间轴，新增的日子才能接着写内容。
   const days = changes.filter((change) => typeOf(change) === 'days');
   if (days.length) applyDays(raw, days);
-  changes.filter((change) => typeOf(change) !== 'days')
+  changes.filter((change) => typeOf(change) !== 'days' && !isWholeTrip(change))
     .forEach((change) => Object.entries(change.dates).forEach(([date, { after }]) => setBlock(raw, date, typeOf(change), after)));
   return raw;
+}
+
+// 编辑还没发布的新旅行：直接改它本身。
+export function foldEdit(trip, type, edits) {
+  const dates = Object.fromEntries(Object.entries(edits).map(([date, value]) => (type === 'days'
+    ? [date, { after: value && { city: value.city }, on: value && value.on }]
+    : [date, { after: value }])));
+  return applyChanges(clone(trip), [{ type, dates }]);
 }
 
 // 把一次编辑并进改动列表；碰到同类型、同一天的旧改动就合成一项。published 是已发布的原始数据。
@@ -219,9 +250,27 @@ function describeExpense(keys, change) {
   return `${categories}支出${parts.filter(([, list]) => list.length).map(([verb, list]) => `${verb}：${[...new Set(list)].join('、')}`).join('；')}`;
 }
 
+function describePhotos(ids, change) {
+  const count = (test) => ids.filter((id) => test(change.dates[id])).length;
+  const parts = [
+    [count((v) => !v.before && v.after), '新增'],
+    [count((v) => v.before && v.after), '修改'],
+    [count((v) => v.before && !v.after), '删除']
+  ];
+  return `胶片墙${parts.filter(([n]) => n).map(([n, verb]) => `${verb} ${n} 张`).join('、')}`;
+}
+
 export function describe(change) {
   const dates = Object.keys(change.dates).sort();
   const type = typeOf(change);
+  if (type === 'photo') return describePhotos(dates, change);
+  if (type === 'newtrip') return `新建旅行：${change.dates.trip.after.title}`;
+  if (type === 'removetrip') return `删除旅行：${change.dates.trip.before.title}`;
+  if (type === 'info') {
+    const { before, after } = change.dates.info;
+    const changed = Object.keys(INFO_FIELDS).filter((key) => !same(before[key], after[key]));
+    return `旅行信息修改：${changed.map((key) => INFO_FIELDS[key]).join('、')}`;
+  }
   if (type === 'days') return describeDays(dates, change);
   if (type === 'expense') return describeExpense(dates, change);
   if (type === 'checklist') {
