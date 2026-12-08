@@ -1,5 +1,5 @@
 import { state } from '../state.js';
-import { trips, wall, sortedTrips, footprintStats } from '../store.js';
+import { wall, sortedTrips, hasDeparted, footprintStats } from '../store.js';
 import { esc } from '../ui/utils.js';
 import { PENCIL } from '../ui/pencil.js';
 import { openModal } from '../ui/overlays.js';
@@ -77,9 +77,9 @@ export function showStatModal(statId) {
     if (!item || !item.detail) return;
     body = esc(item.detail).replace(/\n/g, '<br />');
   } else if (statId === 'trips') {
-    body = sortedTrips().map((t) => esc(t.title)).join('<br />');
+    body = sortedTrips().filter(hasDeparted).map((t) => esc(t.title)).join('<br />');
   } else if (statId === 'days') {
-    body = sortedTrips().map((t) => `${esc(t.title)}<br /><span class="num">${t.year}.${t.startDate} ～ ${t.endDate}</span>`).join('<br /><br />');
+    body = sortedTrips().filter(hasDeparted).map((t) => `${esc(t.title)}<br /><span class="num">${t.year}.${t.startDate} ～ ${t.endDate}</span>`).join('<br /><br />');
   } else {
     return;
   }

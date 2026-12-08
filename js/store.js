@@ -120,16 +120,24 @@ export function buildExpenseSummary(definitions, travellers) {
   };
 }
 
-// 足迹页统计全部由旅行数据自动算出。
+// 出发当天起算走过了。按看网页的人本机日期判断。
+export function hasDeparted(trip) {
+  const now = new Date();
+  const two = (n) => String(n).padStart(2, '0');
+  return startKey(trip) <= `${now.getFullYear()}-${two(now.getMonth() + 1)}.${two(now.getDate())}`;
+}
+
+// 足迹页统计全部由旅行数据自动算出，还没出发的旅行不计。
 export function footprintStats() {
-  const unique = (key) => [...new Set(trips.flatMap((trip) => trip[key] || []))];
+  const departed = trips.filter(hasDeparted);
+  const unique = (key) => [...new Set(departed.flatMap((trip) => trip[key] || []))];
   const countries = unique('countries');
   const cities = unique('cities');
-  const dayCount = trips.reduce((sum, trip) => sum + trip.days.length, 0);
+  const dayCount = departed.reduce((sum, trip) => sum + trip.days.length, 0);
   return [
     { id: 'countries', value: countries.length, label: '国家/地区', detail: countries.join('\n') },
-    { id: 'cities', value: cities.length, label: '座城市', detail: trips.map((trip) => (trip.cities || []).join('、')).filter(Boolean).join('\n') },
-    { id: 'trips', value: trips.length, label: '次旅行' },
+    { id: 'cities', value: cities.length, label: '座城市', detail: departed.map((trip) => (trip.cities || []).join('、')).filter(Boolean).join('\n') },
+    { id: 'trips', value: departed.length, label: '次旅行' },
     { id: 'days', value: dayCount, label: '天数' }
   ];
 }
