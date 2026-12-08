@@ -4,7 +4,8 @@ import { esc } from './utils.js';
 // 返回的 close() 会同时清理这个键盘监听，调用方要用它关闭，不要直接 overlay.remove()。
 export function makeOverlayCloser(overlay, focusTarget) {
   const onKeydown = (e) => {
-    if (e.key === 'Escape') close();
+    // 输入法选字时按 Esc 只取消候选，不关弹窗。
+    if (e.key === 'Escape' && !e.isComposing) close();
   };
   function close() {
     document.removeEventListener('keydown', onKeydown);

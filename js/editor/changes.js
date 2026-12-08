@@ -1,5 +1,5 @@
 // 改动记录。一项改动 = { id, file, type, dates: { '09.29': { before, after } } }，
-// type 是积木类型（'hotel' / 'transport'），before/after 是当天的该积木或 null。
+// type 是积木类型（'hotel' / 'transport' / 'timeline'），before/after 是当天的该积木或 null。
 // 同一类型的任意两项改动不会涉及同一天，所以可以单独勾选发布。
 
 export const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -16,7 +16,7 @@ export const same = (a, b) => canon(a || null) === canon(b || null);
 
 // 早期草稿里只有住宿，没有 type 字段。
 export const typeOf = (change) => change.type || 'hotel';
-export const TYPE_NAMES = { hotel: '住宿', transport: '大交通' };
+export const TYPE_NAMES = { hotel: '住宿', transport: '大交通', timeline: '今日安排' };
 
 // 新增积木时按这个顺序插入。
 const ORDER = ['transport', 'hotel', 'timeline', 'note'];
@@ -72,18 +72,21 @@ function describeHotel(dates, change) {
   return `${range} 住宿${verb}：${names}`;
 }
 
-function describeTransport(dates, change) {
-  const legs = (side) => dates.flatMap((date) => ((change.dates[date][side] || {}).items || []).map((leg) => ({ key: date + canon(leg), name: leg.service })));
-  const before = legs('before');
-  const after = legs('after');
-  const removed = before.filter((old) => !after.some((leg) => leg.key === old.key));
-  const added = after.filter((leg) => !before.some((old) => old.key === leg.key));
+// 大交通和今日安排都是一天里的若干条，按条目比较出新增、删除还是修改。
+function describeItems(dates, change) {
+  const type = typeOf(change);
+  const nameOf = (item) => (type === 'transport' ? item.service : item.title);
+  const entries = (side) => dates.flatMap((date) => ((change.dates[date][side] || {}).items || []).map((item) => ({ key: date + canon(item), name: nameOf(item) })));
+  const before = entries('before');
+  const after = entries('after');
+  const removed = before.filter((old) => !after.some((item) => item.key === old.key));
+  const added = after.filter((item) => !before.some((old) => old.key === item.key));
   const verb = !removed.length ? '新增' : !added.length ? '删除' : '修改';
-  const names = [...new Set((added.length ? added : removed).map((leg) => leg.name))].join('、');
-  return `${dates.join('、')} 大交通${verb}：${names}`;
+  const names = [...new Set((added.length ? added : removed).map((item) => item.name))].join('、');
+  return `${dates.join('、')} ${TYPE_NAMES[type]}${verb}：${names}`;
 }
 
 export function describe(change) {
   const dates = Object.keys(change.dates).sort();
-  return typeOf(change) === 'transport' ? describeTransport(dates, change) : describeHotel(dates, change);
+  return typeOf(change) === 'hotel' ? describeHotel(dates, change) : describeItems(dates, change);
 }

@@ -2,7 +2,7 @@
 // 新增一种积木：在本目录写一个 render 函数，在这里登记一行。
 import { renderTransport, renderAddTransport } from './transport.js';
 import { renderHotel, renderAddHotel } from './hotel.js';
-import { renderTimeline } from './timeline.js';
+import { renderTimeline, renderAddTimeline } from './timeline.js';
 import { renderNote } from './note.js';
 
 const BLOCKS = {
@@ -15,7 +15,12 @@ const BLOCKS = {
 export function renderBlocks(day, editing) {
   const types = day.blocks.map((block) => block.type);
   const html = day.blocks.map((block) => (BLOCKS[block.type] ? BLOCKS[block.type](block, { day, editing }) : ''));
-  // 编辑模式下，缺的大交通和住宿在各自应在的位置留一个添加入口。
+  // 编辑模式下，缺的大交通、住宿和今日安排在各自应在的位置留一个添加入口。
+  // 先插靠后的今日安排，前面两个的位置才不受影响。
+  if (editing && !types.includes('timeline')) {
+    const note = types.indexOf('note');
+    html.splice(note < 0 ? html.length : note, 0, renderAddTimeline(day));
+  }
   if (editing && !types.includes('hotel')) html.splice(types.lastIndexOf('transport') + 1, 0, renderAddHotel(day));
   if (editing && !types.includes('transport')) html.unshift(renderAddTransport(day));
   return html.join('');
