@@ -4,6 +4,7 @@
 // 'days' 指时间轴：{ city } 表示这一天存在，null 表示没有；删除时 before 另存整天内容 day，
 // 新增或改动时另记完整日期 on（YYYY-MM-DD）。一趟旅行的时间轴改动合成一项。
 // 花销不按天记：'expense' 的键是类别 id，值是 { name, items }；'travellers' 的键固定为 travellers，值是 { count }。
+// 'checklist' 的键是随行清单 id，值是 { name, note, items }，null 表示没有这个清单。
 // 同一类型的任意两项改动不会涉及同一天，所以可以单独勾选发布。
 
 import { yearOf } from '../store.js';
@@ -22,9 +23,9 @@ export const same = (a, b) => canon(a || null) === canon(b || null);
 
 // 早期草稿里只有住宿，没有 type 字段。
 export const typeOf = (change) => change.type || 'hotel';
-export const TYPE_NAMES = { hotel: '住宿', transport: '大交通', timeline: '今日安排', note: '便签', overview: '当天总览', days: '时间轴', expense: '花销', travellers: '同行人数' };
-// 这两类的键不是日期。
-export const isDated = (change) => !['expense', 'travellers'].includes(typeOf(change));
+export const TYPE_NAMES = { hotel: '住宿', transport: '大交通', timeline: '今日安排', note: '便签', overview: '当天总览', days: '时间轴', expense: '花销', travellers: '同行人数', checklist: '清单' };
+// 这几类的键不是日期。
+export const isDated = (change) => !['expense', 'travellers', 'checklist'].includes(typeOf(change));
 
 // 新增积木时按这个顺序插入。
 const ORDER = ['transport', 'hotel', 'timeline', 'note'];
@@ -34,7 +35,13 @@ const EMPTY_OVERVIEW = { title: '', summary: '', tags: [] };
 
 const categoryOn = (raw, id) => (raw.expenses || []).find((category) => category.id === id) || null;
 
+const groupsIn = (raw) => (raw.companion && raw.companion.groups) || [];
+
 export function blockOn(raw, date, type) {
+  if (type === 'checklist') {
+    const group = groupsIn(raw).find((item) => item.id === date);
+    return group ? { name: group.name, note: group.note || '', items: group.items || [] } : null;
+  }
   if (type === 'travellers') return { count: Math.max(1, Number(raw.travellerCount) || 1) };
   if (type === 'expense') {
     const category = categoryOn(raw, date);
@@ -51,6 +58,15 @@ export function blockOn(raw, date, type) {
 }
 
 function setBlock(raw, date, type, value) {
+  if (type === 'checklist') {
+    const companion = raw.companion || (raw.companion = {});
+    const groups = companion.groups || (companion.groups = []);
+    const at = groups.findIndex((item) => item.id === date);
+    if (!value) { if (at >= 0) groups.splice(at, 1); }
+    else if (at >= 0) Object.assign(groups[at], clone(value));
+    else groups.push({ id: date, en: '', ...clone(value) });
+    return;
+  }
   if (type === 'travellers') { raw.travellerCount = value.count; return; }
   if (type === 'expense') {
     let category = categoryOn(raw, date);
@@ -208,6 +224,10 @@ export function describe(change) {
   const type = typeOf(change);
   if (type === 'days') return describeDays(dates, change);
   if (type === 'expense') return describeExpense(dates, change);
+  if (type === 'checklist') {
+    const { before, after } = change.dates[dates[0]];
+    return `清单${!before ? '新增' : !after ? '删除' : '修改'}：${(after || before).name}`;
+  }
   if (type === 'travellers') return `同行人数改为 ${change.dates.travellers.after.count} 人`;
   if (type === 'overview') return describeOverview(dates, change);
   return type === 'hotel' ? describeHotel(dates, change) : describeItems(dates, change);

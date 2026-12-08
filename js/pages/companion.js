@@ -1,6 +1,7 @@
 import { state, root } from '../state.js';
 import { currentTrip, staysFor, transportsFor } from '../store.js';
 import { esc, copyable, showToast } from '../ui/utils.js';
+import { PENCIL } from '../ui/pencil.js';
 
 const companionChecks = new Map();
 
@@ -35,6 +36,7 @@ export function renderGuide() {
   const tasks = tasksOf(trip);
   const completed = tasks.filter((task) => checked.has(task.id)).length;
   const openFolders = state.openFolders[trip.id] || (state.openFolders[trip.id] = new Set());
+  const editing = Boolean(state.editor);
   const cardsHtml = groups.map((group, index) => {
     const isInfo = Boolean(group.type);
     const { items } = group;
@@ -44,7 +46,8 @@ export function renderGuide() {
         <span class="comp-folder-number num-hand">${String(index + 1).padStart(2, '0')}</span>
         <span class="comp-folder-title"><strong>${esc(group.name)}</strong><small>${esc(group.en)}</small></span>
         <span class="comp-folder-note">${esc(group.note)}</span>
-        <span class="comp-folder-count${isInfo ? ' comp-folder-info-label' : ''}"${isInfo ? '' : ` data-group-count="${group.id}"`}>${isInfo ? `${items.length} ${group.unit}` : `${count} / ${items.length} 已核对`}</span>
+        <span class="comp-folder-count${isInfo ? ' comp-folder-info-label' : ''}"${isInfo ? '' : ` data-group-count="${group.id}"`}>${isInfo ? (editing ? '来自行程' : `${items.length} ${group.unit}`) : `${count} / ${items.length} 已核对`}</span>
+        ${!editing ? '' : isInfo ? '<span></span>' : `<button type="button" class="ed-pencil" data-action="edit-checklist" data-id="${esc(group.id)}" aria-label="编辑${esc(group.name)}清单">${PENCIL}</button>`}
         <span class="comp-folder-toggle" aria-hidden="true"></span>
       </summary>
       ${isInfo ? `<div class="comp-folder-body comp-info-body">${renderCompanionInfo(group)}</div>` : `<div class="comp-folder-body comp-list-body">
@@ -62,7 +65,7 @@ export function renderGuide() {
         <div><span class="comp-eyebrow">A LITTLE READY, A LITTLE FREE</span><h1>出发前收好，一路上随行。</h1><p>把准备勾在这里，把常用的留在手边。</p></div>
         <div class="comp-progress"><span><b class="num-hand" data-comp-total>${completed}</b><span> / ${tasks.length} 已核对</span></span><div role="progressbar" aria-label="行前核对进度" aria-valuemin="0" aria-valuemax="${tasks.length}" aria-valuenow="${completed}"><i style="width:${tasks.length ? completed / tasks.length * 100 : 0}%"></i></div></div>
       </div>
-      <div class="comp-folders">${cardsHtml}</div>
+      <div class="comp-folders${editing ? ' ed-editing' : ''}">${cardsHtml}${editing ? '<button type="button" class="ed-add" data-action="edit-checklist">＋ 添加清单</button>' : ''}</div>
       <p class="comp-footnote">核对过的资料，也会一直留在这里。<span>进度保存在当前浏览器</span></p>
     </div>
   `;
@@ -85,7 +88,7 @@ function updateCompanionProgress() {
   root.querySelector('[data-comp-total]').textContent = completed;
   const progress = root.querySelector('.comp-progress [role="progressbar"]');
   progress.setAttribute('aria-valuenow', completed);
-  progress.querySelector('i').style.width = `${completed / tasks.length * 100}%`;
+  progress.querySelector('i').style.width = `${tasks.length ? completed / tasks.length * 100 : 0}%`;
   trip.companion.groups.forEach((group) => {
     root.querySelector(`[data-group-count="${group.id}"]`).textContent = `${group.items.filter((task) => checked.has(task.id)).length} / ${group.items.length} 已核对`;
   });

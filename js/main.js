@@ -93,7 +93,10 @@ root.addEventListener('click', (e) => {
   else if (action === 'show-stat') showStatModal(target.dataset.statId);
   else if (action === 'open-trip-picker') openTripPicker();
   else if (action === 'open-photo') openPhotoLightbox(target.dataset.src, target.dataset.alt);
-  else if (action.startsWith('edit-') && state.editor) state.editor.handle(action, target);
+  else if (action.startsWith('edit-') && state.editor) {
+    e.preventDefault(); // 铅笔放在文件夹标题里时，不要顺带展开收起
+    state.editor.handle(action, target);
+  }
 });
 
 root.addEventListener('change', (e) => {

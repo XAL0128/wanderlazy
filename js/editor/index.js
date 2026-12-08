@@ -12,6 +12,7 @@ import { openNoteSheet } from './note.js';
 import { openOverviewSheet } from './overview.js';
 import { openDaysSheet } from './days.js';
 import { openExpenseSheet, openTravellersSheet } from './expense.js';
+import { openChecklistSheet } from './checklist.js';
 
 // 暂存的草稿；以及防止页面意外关闭的自动备份。
 const DRAFT_KEY = 'wanderlazy-draft';
@@ -198,7 +199,12 @@ async function publishSelected(ids) {
       const dates = conflictDates(latest.data, change);
       // 记下线上的新内容：再点一次发布，就表示确认用本机版本替换。
       dates.forEach((date) => rebase(latest.data, change, date));
-      return dates.map((date) => (isDated(change) ? `${date} 的${TYPE_NAMES[typeOf(change)]}` : typeOf(change) === 'expense' ? `${change.dates[date].after.name}支出` : TYPE_NAMES.travellers));
+      return dates.map((date) => {
+        if (isDated(change)) return `${date} 的${TYPE_NAMES[typeOf(change)]}`;
+        if (typeOf(change) === 'travellers') return TYPE_NAMES.travellers;
+        const { name } = change.dates[date].after || change.dates[date].before || { name: '清单' };
+        return typeOf(change) === 'expense' ? `${name}支出` : `清单「${name}」`;
+      });
     });
     published[file] = latest.data;
     if (clashes.length) {
@@ -248,7 +254,7 @@ function openPublish() {
 }
 
 function handle(action, target) {
-  if (action === 'edit-expense' || action === 'edit-travellers') {
+  if (action === 'edit-expense' || action === 'edit-travellers' || action === 'edit-checklist') {
     const file = names[state.tripIndex];
     const raw = applyChanges(clone(published[file]), changes.filter((change) => change.file === file));
     const commit = (type) => (edits) => {
@@ -258,6 +264,7 @@ function handle(action, target) {
     };
     const { id, index } = target.dataset;
     if (action === 'edit-travellers') openTravellersSheet(raw, commit('travellers'));
+    else if (action === 'edit-checklist') openChecklistSheet(raw, id, commit('checklist'));
     else openExpenseSheet(raw, id, index === undefined ? -1 : Number(index), commit('expense'));
     return;
   }
