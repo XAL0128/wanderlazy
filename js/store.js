@@ -28,7 +28,7 @@ export function normalizeTrip(trip) {
   trip.companion.groups = trip.companion.groups || [];
   trip.companion.groups.forEach((group) => { group.items = group.items || []; });
   trip.travellerCount = Math.max(1, Number(trip.travellerCount) || 1);
-  trip.duration = calculateTripDuration(trip.startDate, trip.endDate, trip.year);
+  trip.duration = calculateTripDuration(trip);
   prepareDays(trip.days);
   return trip;
 }
@@ -36,6 +36,11 @@ export function normalizeTrip(trip) {
 function parseDate(monthDay, year) {
   const [month, day] = monthDay.split('.').map(Number);
   return new Date(Date.UTC(year, month - 1, day));
+}
+
+// 数据里的日期只写“月.日”。比开始日期靠前的，说明跨到了下一年。
+export function yearOf(trip, monthDay) {
+  return Number(trip.year) + (monthDay < (trip.startDate || '') ? 1 : 0);
 }
 
 export function weekdayOf(monthDay, year) {
@@ -52,13 +57,10 @@ export function currentTrip() {
   return trips[state.tripIndex];
 }
 
-function calculateTripDuration(startDate, endDate, year) {
+function calculateTripDuration(trip) {
+  const { startDate, endDate } = trip;
   if (!startDate || !endDate) return '';
-  const toUtcDate = (monthDay) => {
-    const [month, day] = monthDay.split('.').map(Number);
-    return Date.UTC(year, month - 1, day);
-  };
-  const dayCount = Math.round((toUtcDate(endDate) - toUtcDate(startDate)) / 86400000) + 1;
+  const dayCount = Math.round((parseDate(endDate, yearOf(trip, endDate)) - parseDate(startDate, trip.year)) / 86400000) + 1;
   return `${dayCount}天${Math.max(dayCount - 1, 0)}晚`;
 }
 
@@ -72,7 +74,7 @@ function prepareDays(tripDays) {
       if (block.type === 'hotel') { block.name = block.name || ''; block.address = block.address || ''; }
       else block.items = block.items || [];
     });
-    day.dayLabel = String(day.number || index + 1).padStart(2, '0');
+    day.dayLabel = String(index + 1).padStart(2, '0');
     day.dateCity = (day.city || '').split(' / ').pop();
   });
   return tripDays;
@@ -147,7 +149,7 @@ export function staysFor(trip) {
     const hotel = hotelOf(day);
     if (!hotel) return;
     const previous = stays[stays.length - 1];
-    const checkOut = trip.days[index + 1] ? trip.days[index + 1].date : nextDate(day.date, trip.year);
+    const checkOut = trip.days[index + 1] ? trip.days[index + 1].date : nextDate(day.date, yearOf(trip, day.date));
     if (previous && previous.hotel === hotel.name && previous.hotelAddress === hotel.address && previous.lastIndex === index - 1) {
       previous.lastDate = day.date;
       previous.lastIndex = index;

@@ -6,7 +6,7 @@ import { openSheet } from './sheet.js';
 const splitTags = (text) => text.split(/[、，,]/).map((tag) => tag.trim()).filter(Boolean);
 
 export function openOverviewSheet(raw, date, onSave) {
-  const old = blockOn(raw, date, 'overview');
+  const old = blockOn(raw, date, 'overview') || { title: '', summary: '', tags: [] };
   const joined = old.tags.join('、');
   const { form, close } = openSheet('编辑当天总览', `
     <label>标题<input name="heading" value="${esc(old.title)}" autocomplete="off"></label>

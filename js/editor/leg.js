@@ -1,5 +1,5 @@
 // 大交通便签：一次编辑一段。
-import { weekdayOf } from '../store.js';
+import { weekdayOf, yearOf } from '../store.js';
 import { esc, showToast } from '../ui/utils.js';
 import { blockOn } from './changes.js';
 import { openSheet } from './sheet.js';
@@ -42,7 +42,7 @@ export function openLegSheet(raw, date, index, onSave) {
   const [depart, arrive] = splitPair(leg && leg.time);
   const [from, to] = splitPair(leg && leg.route);
   const field = (label, name, value) => `<label>${label}<input name="${name}" value="${esc(value)}" autocomplete="off"></label>`;
-  const options = raw.days.map((day) => `<option value="${esc(day.date)}" ${day.date === date ? 'selected' : ''}>${esc(day.date)} 周${weekdayOf(day.date, raw.year)}</option>`).join('');
+  const options = raw.days.map((day) => `<option value="${esc(day.date)}" ${day.date === date ? 'selected' : ''}>${esc(day.date)} 周${weekdayOf(day.date, yearOf(raw, day.date))}</option>`).join('');
 
   const { form, close } = openSheet(leg ? '编辑大交通' : '添加大交通', `
     <label>日期<select name="day">${options}</select></label>

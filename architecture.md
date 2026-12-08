@@ -13,7 +13,7 @@
 
 **一趟旅行的字段**：`id / title / startDate / endDate / year / travellerCount / route / photo / countries / cities`，外加：
 
-- `days[]` — `date / number / city / title / summary / tags / blocks`
+- `days[]` — `date / city / title / summary / tags / blocks`（按日期顺序，连续）
 - `expenses[]` — 花销类目：`id / name / color / details[]`（`title / note / amount / quantity / suffix`）
 - `companion.groups[]` — 随行页的文件夹
 
@@ -48,8 +48,9 @@ GitHub Pages 让浏览器缓存文件约 10 分钟。**改过 `js/` 或 `css/` �
 - 弹窗居中；发布成功后自动退出编辑模式。
 - `暂存` 写草稿（`wanderlazy-draft`）；未暂存的改动另有自动备份（`wanderlazy-working`），意外关闭后可找回。
 - 今日安排按所在的 Day 编辑，弹窗没有日期项；新增或改了时间后自动排序（钟点按先后，“上午”“下午”等按大致时段，认不出的排最后）。备注框（`richbox.js`，和便签内容共用）是 `contenteditable`，用 `readRich` 读回成带记号的纯文字，没改过就保留原字符串。
+- 时间轴：起止日期决定有哪些天（连续，最多 365 天），DAY 编号按顺序自动算（数据里的 `number` 字段不再使用）。改动类型 `days` 按天记录存在与否和城市，一趟旅行合成一项；应用时先于其他改动，并重算 `year`、`startDate`、`endDate`。删掉的天，其未发布改动一起丢弃；只发布依赖新日期的内容会被拦下。数据仍只记“月.日”，比 `startDate` 靠前的算下一年（`yearOf`）。改起止日期时内容跟着日期走，不整体平移。
 - 便签图片：浏览器里缩到长边 2000px 并转 WebP（`image.js`，同时去掉原图的拍摄地点等信息），草稿里先以 data URL 存本机，发布时传到 `assets/notes/<内容哈希>.webp` 再写 JSON。苹果的浏览器导不出 WebP，那里不提供添加图片（用户决定不引入额外的转换组件）。仓库公开，发布过的图片即使移除，历史里仍在。
-- 目前可编辑住宿（`stay.js`）、大交通（`leg.js`）、今日安排（`plan.js`）、便签（`note.js`）和当天总览（`overview.js`：标题、摘要、标签；城市归日期时间轴，尚未做）。再加积木时：写一个弹窗返回 `{ 日期: 积木或 null }`，在 `changes.js` 补类型名和清单描述，渲染函数里加编辑入口。
+- 目前可编辑住宿（`stay.js`）、大交通（`leg.js`）、今日安排（`plan.js`）、便签（`note.js`）、当天总览（`overview.js`：标题、摘要、标签）和时间轴（`days.js`：起止日期、每天城市）。再加积木时：写一个弹窗返回 `{ 日期: 积木或 null }`，在 `changes.js` 补类型名和清单描述，渲染函数里加编辑入口。
 
 ## 运行时架构
 

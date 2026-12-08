@@ -3,13 +3,14 @@ import { state } from '../state.js';
 import { trips, normalizeTrip } from '../store.js';
 import { esc, showToast } from '../ui/utils.js';
 import { getToken, setToken, clearToken, verifyToken, readJson, writeJson, uploadFile, explain } from './github.js';
-import { clone, addEdit, applyChanges, conflictDates, describe, blockOn, same, typeOf, TYPE_NAMES } from './changes.js';
+import { clone, addEdit, applyChanges, conflictDates, rebase, dropDates, describe, blockOn, same, typeOf, TYPE_NAMES } from './changes.js';
 import { openSheet, choose } from './sheet.js';
 import { openStaySheet } from './stay.js';
 import { openLegSheet } from './leg.js';
 import { openPlanSheet } from './plan.js';
 import { openNoteSheet } from './note.js';
 import { openOverviewSheet } from './overview.js';
+import { openDaysSheet } from './days.js';
 
 // 暂存的草稿；以及防止页面意外关闭的自动备份。
 const DRAFT_KEY = 'wanderlazy-draft';
@@ -43,6 +44,8 @@ function redraw() {
 }
 
 function show(withChanges) {
+  // 日期有增删时按日期找回正在看的那一天。
+  const viewing = ((trips[state.tripIndex] || {}).days || [])[state.dayIndex];
   trips.splice(0, trips.length, ...names.map((name) => {
     const raw = clone(published[name]);
     const trip = normalizeTrip(withChanges ? applyChanges(raw, changes.filter((change) => change.file === name)) : raw);
@@ -51,7 +54,8 @@ function show(withChanges) {
     return trip;
   }));
   const trip = trips[state.tripIndex] || trips[(state.tripIndex = 0)];
-  state.dayIndex = Math.min(state.dayIndex, Math.max(trip.days.length - 1, 0));
+  const kept = viewing ? trip.days.findIndex((day) => day.date === viewing.date) : -1;
+  state.dayIndex = kept >= 0 ? kept : Math.min(state.dayIndex, Math.max(trip.days.length - 1, 0));
   redraw();
 }
 
@@ -192,7 +196,7 @@ async function publishSelected(ids) {
     const clashes = selected.flatMap((change) => {
       const dates = conflictDates(latest.data, change);
       // 记下线上的新内容：再点一次发布，就表示确认用本机版本替换。
-      dates.forEach((date) => { change.dates[date].before = blockOn(latest.data, date, typeOf(change)); });
+      dates.forEach((date) => rebase(latest.data, change, date));
       return dates.map((date) => `${date} 的${TYPE_NAMES[typeOf(change)]}`);
     });
     published[file] = latest.data;
@@ -200,6 +204,10 @@ async function publishSelected(ids) {
       store(WORKING_KEY, changes);
       throw new Error(`${clashes.join('、')}在别处改过。再点一次发布会用你的版本替换；不想替换就取消勾选。`);
     }
+    const planned = applyChanges(clone(latest.data), selected);
+    const missing = selected.filter((change) => typeOf(change) !== 'days')
+      .flatMap((change) => Object.keys(change.dates).filter((date) => change.dates[date].after && !planned.days.some((day) => day.date === date)));
+    if (missing.length) throw new Error(`${[...new Set(missing)].join('、')} 还没发布到时间轴上，请和“时间轴”那一项一起勾选。`);
     const next = applyChanges(clone(latest.data), await uploadImages(selected));
     await writeJson(path, next, latest.sha, `网页编辑：${selected.map(describe).join('；')}`);
     published[file] = next;
@@ -239,6 +247,17 @@ function openPublish() {
 }
 
 function handle(action, target) {
+  if (action === 'edit-days') {
+    const file = names[state.tripIndex];
+    const raw = applyChanges(clone(published[file]), changes.filter((change) => change.file === file));
+    openDaysSheet(raw, published[file], (edits) => {
+      changes = addEdit(changes, file, 'days', edits, published[file]);
+      changes = dropDates(changes, file, Object.keys(edits).filter((date) => !edits[date]));
+      store(WORKING_KEY, changes);
+      show(true);
+    });
+    return;
+  }
   const sheets = { 'edit-leg': [openLegSheet, 'transport'], 'edit-plan': [openPlanSheet, 'timeline'], 'edit-note': [openNoteSheet, 'note'] };
   if (action === 'edit-stay' || action === 'edit-overview' || sheets[action]) {
     const file = names[state.tripIndex];

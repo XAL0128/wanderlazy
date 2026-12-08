@@ -1,7 +1,11 @@
 // 改动记录。一项改动 = { id, file, type, dates: { '09.29': { before, after } } }，
 // type 是积木类型（'hotel' / 'transport' / 'timeline' / 'note'），before/after 是当天的该积木或 null；
-// 'overview' 指当天总览，before/after 是 { title, summary, tags }。
+// 'overview' 指当天总览，before/after 是 { title, summary, tags }（全空记作 null）。
+// 'days' 指时间轴：{ city } 表示这一天存在，null 表示没有；删除时 before 另存整天内容 day，
+// 新增或改动时另记完整日期 on（YYYY-MM-DD）。一趟旅行的时间轴改动合成一项。
 // 同一类型的任意两项改动不会涉及同一天，所以可以单独勾选发布。
+
+import { yearOf } from '../store.js';
 
 export const clone = (value) => JSON.parse(JSON.stringify(value));
 
@@ -17,22 +21,29 @@ export const same = (a, b) => canon(a || null) === canon(b || null);
 
 // 早期草稿里只有住宿，没有 type 字段。
 export const typeOf = (change) => change.type || 'hotel';
-export const TYPE_NAMES = { hotel: '住宿', transport: '大交通', timeline: '今日安排', note: '便签', overview: '当天总览' };
+export const TYPE_NAMES = { hotel: '住宿', transport: '大交通', timeline: '今日安排', note: '便签', overview: '当天总览', days: '时间轴' };
 
 // 新增积木时按这个顺序插入。
 const ORDER = ['transport', 'hotel', 'timeline', 'note'];
 
+const dayOn = (raw, date) => (raw.days || []).find((item) => item.date === date) || null;
+const EMPTY_OVERVIEW = { title: '', summary: '', tags: [] };
+
 export function blockOn(raw, date, type) {
-  const day = (raw.days || []).find((item) => item.date === date);
+  const day = dayOn(raw, date);
   if (!day) return null;
-  if (type === 'overview') return { title: day.title || '', summary: day.summary || '', tags: day.tags || [] };
+  if (type === 'days') return { city: day.city || '' };
+  if (type === 'overview') {
+    const { title = '', summary = '', tags = [] } = day;
+    return title || summary || tags.length ? { title, summary, tags } : null;
+  }
   return (day.blocks || []).find((block) => block.type === type) || null;
 }
 
 function setBlock(raw, date, type, value) {
-  const day = (raw.days || []).find((item) => item.date === date);
+  const day = dayOn(raw, date);
   if (!day) return;
-  if (type === 'overview') { Object.assign(day, clone(value)); return; }
+  if (type === 'overview') { Object.assign(day, clone(value || EMPTY_OVERVIEW)); return; }
   const blocks = day.blocks || (day.blocks = []);
   const at = blocks.findIndex((block) => block.type === type);
   if (at >= 0) blocks.splice(at, 1);
@@ -41,18 +52,45 @@ function setBlock(raw, date, type, value) {
   blocks.splice(at >= 0 ? at : later >= 0 ? later : blocks.length, 0, clone(value));
 }
 
+// 增删日期、改城市，再按日期排好并更新旅行的起止日期。
+function applyDays(raw, changes) {
+  const entries = (raw.days || []).map((day) => ({ on: `${yearOf(raw, day.date)}-${day.date.replace('.', '-')}`, day }));
+  changes.forEach((change) => Object.entries(change.dates).forEach(([date, { after, on }]) => {
+    const at = entries.findIndex((entry) => entry.day.date === date);
+    if (!after) { if (at >= 0) entries.splice(at, 1); }
+    else if (at >= 0) entries[at].day.city = after.city;
+    else entries.push({ on, day: { date, city: after.city, title: '', summary: '', tags: [], blocks: [] } });
+  }));
+  entries.sort((a, b) => a.on.localeCompare(b.on));
+  raw.days = entries.map((entry) => entry.day);
+  if (!entries.length) return;
+  raw.year = Number(entries[0].on.slice(0, 4));
+  raw.startDate = raw.days[0].date;
+  raw.endDate = raw.days[raw.days.length - 1].date;
+}
+
 export function applyChanges(raw, changes) {
-  changes.forEach((change) => Object.entries(change.dates).forEach(([date, { after }]) => setBlock(raw, date, typeOf(change), after)));
+  // 先处理时间轴，新增的日子才能接着写内容。
+  const days = changes.filter((change) => typeOf(change) === 'days');
+  if (days.length) applyDays(raw, days);
+  changes.filter((change) => typeOf(change) !== 'days')
+    .forEach((change) => Object.entries(change.dates).forEach(([date, { after }]) => setBlock(raw, date, typeOf(change), after)));
   return raw;
 }
 
 // 把一次编辑并进改动列表；碰到同类型、同一天的旧改动就合成一项。published 是已发布的原始数据。
 export function addEdit(changes, file, type, edits, published) {
-  const overlaps = (change) => change.file === file && typeOf(change) === type && Object.keys(change.dates).some((date) => date in edits);
+  const overlaps = (change) => change.file === file && typeOf(change) === type && (type === 'days' || Object.keys(change.dates).some((date) => date in edits));
   const dates = Object.assign({}, ...changes.filter(overlaps).map((change) => clone(change.dates)));
-  Object.entries(edits).forEach(([date, after]) => {
-    const before = dates[date] ? dates[date].before : blockOn(published, date, type);
-    dates[date] = { before, after };
+  Object.entries(edits).forEach(([date, value]) => {
+    let before = dates[date] ? dates[date].before : blockOn(published, date, type);
+    let after = value;
+    const extra = {};
+    if (type === 'days') {
+      if (value) { after = { city: value.city }; extra.on = value.on; }
+      if (before) before = value ? { city: before.city } : { city: before.city, day: before.day || clone(dayOn(published, date)) };
+    }
+    dates[date] = { before, after, ...extra };
   });
   Object.keys(dates).forEach((date) => { if (same(dates[date].before, dates[date].after)) delete dates[date]; });
   const rest = changes.filter((change) => !overlaps(change));
@@ -62,10 +100,32 @@ export function addEdit(changes, file, type, edits, published) {
 
 // 线上内容既不是改动前、也不是改动后：说明别处改过。
 export function conflictDates(raw, change) {
+  const type = typeOf(change);
   return Object.keys(change.dates).filter((date) => {
-    const now = blockOn(raw, date, typeOf(change));
-    return !same(now, change.dates[date].before) && !same(now, change.dates[date].after);
+    const { before, after } = change.dates[date];
+    // 删掉一天：别处若在这天写了新内容，不能悄悄删掉。
+    if (type === 'days' && !after) {
+      const day = dayOn(raw, date);
+      return Boolean(day && !(before && same(day, before.day)));
+    }
+    const now = blockOn(raw, date, type);
+    const old = type === 'days' && before ? { city: before.city } : before;
+    return !same(now, old) && !same(now, after);
   });
+}
+
+// 发现冲突后记下线上现状：再点一次发布就以本机版本为准。
+export function rebase(raw, change, date) {
+  const type = typeOf(change);
+  const now = blockOn(raw, date, type);
+  change.dates[date].before = type === 'days' && now && !change.dates[date].after ? { ...now, day: clone(dayOn(raw, date)) } : now;
+}
+
+// 时间轴删掉一天后，这天还没发布的其他改动一起丢掉。
+export function dropDates(changes, file, dates) {
+  changes.filter((change) => change.file === file && typeOf(change) !== 'days')
+    .forEach((change) => dates.forEach((date) => { delete change.dates[date]; }));
+  return changes.filter((change) => Object.keys(change.dates).length);
 }
 
 function describeHotel(dates, change) {
@@ -96,13 +156,24 @@ function describeItems(dates, change) {
 
 function describeOverview(dates, change) {
   const fields = { title: '标题', summary: '摘要', tags: '标签' };
-  const changed = Object.keys(fields).filter((key) => dates.some((date) => !same(change.dates[date].before[key], change.dates[date].after[key])));
+  const changed = Object.keys(fields).filter((key) => dates.some((date) => !same((change.dates[date].before || EMPTY_OVERVIEW)[key], (change.dates[date].after || EMPTY_OVERVIEW)[key])));
   return `${dates.join('、')} 当天总览修改：${changed.map((key) => fields[key]).join('、')}`;
+}
+
+function describeDays(dates, change) {
+  const count = (test) => dates.filter((date) => test(change.dates[date])).length;
+  const parts = [
+    [count((v) => !v.before && v.after), (n) => `新增 ${n} 天`],
+    [count((v) => v.before && !v.after), (n) => `删除 ${n} 天`],
+    [count((v) => v.before && v.after), (n) => `改 ${n} 天城市`]
+  ];
+  return `时间轴修改：${parts.filter(([n]) => n).map(([n, text]) => text(n)).join('、')}`;
 }
 
 export function describe(change) {
   const dates = Object.keys(change.dates).sort();
   const type = typeOf(change);
+  if (type === 'days') return describeDays(dates, change);
   if (type === 'overview') return describeOverview(dates, change);
   return type === 'hotel' ? describeHotel(dates, change) : describeItems(dates, change);
 }

@@ -1,5 +1,5 @@
 // 住宿便签：名称、地址、入住和离店日期。
-import { nextDate, weekdayOf } from '../store.js';
+import { nextDate, weekdayOf, yearOf } from '../store.js';
 import { esc } from '../ui/utils.js';
 import { blockOn, same } from './changes.js';
 import { openSheet } from './sheet.js';
@@ -19,11 +19,11 @@ function stayAt(raw, date) {
 
 export function openStaySheet(raw, date, onSave) {
   const nights = raw.days.map((day) => day.date);
-  const dates = [...nights, nextDate(nights[nights.length - 1], raw.year)];
+  const dates = [...nights, nextDate(nights[nights.length - 1], yearOf(raw, nights[nights.length - 1]))];
   const stay = stayAt(raw, date);
   const start = stay ? stay.first : nights.indexOf(date);
   const end = stay ? stay.last + 1 : start + 1;
-  const option = (index, selected) => `<option value="${index}" ${index === selected ? 'selected' : ''}>${esc(dates[index])} 周${weekdayOf(dates[index], raw.year)}</option>`;
+  const option = (index, selected) => `<option value="${index}" ${index === selected ? 'selected' : ''}>${esc(dates[index])} 周${weekdayOf(dates[index], yearOf(raw, dates[index]))}</option>`;
   const checkOutOptions = (from, selected) => dates.map((_, i) => (i > from ? option(i, selected) : '')).join('');
 
   const { form, close } = openSheet(stay ? '编辑住宿' : '添加住宿', `

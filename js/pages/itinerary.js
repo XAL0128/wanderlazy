@@ -1,5 +1,5 @@
 import { state, root } from '../state.js';
-import { currentTrip, weekdayOf } from '../store.js';
+import { currentTrip, weekdayOf, yearOf } from '../store.js';
 import { PENCIL } from '../ui/pencil.js';
 import { esc } from '../ui/utils.js';
 import { renderBlocks } from '../blocks/index.js';
@@ -48,6 +48,7 @@ function renderDayRail() {
         `).join('')}
       </div>
       <button type="button" class="scr-rail-arrow" data-action="date-next" aria-label="后一天">&rsaquo;</button>
+      ${state.editor ? '<button type="button" class="ed-rail-add" data-action="edit-days" aria-label="编辑时间轴">＋</button>' : ''}
     </div>
   `;
 }
@@ -55,7 +56,7 @@ function renderDayRail() {
 export function renderItinerary() {
   const trip = currentTrip();
   const day = trip.days[state.dayIndex];
-  if (!day) return `<div class="scr-page"><div class="scr-itin-head"><button type="button" class="scr-trip-picker" data-action="open-trip-picker">${esc(trip.title)} <span>▾</span></button><div class="scr-itin-duration">还没有行程</div></div></div>`;
+  if (!day) return `<div class="scr-page"><div class="scr-itin-head"><button type="button" class="scr-trip-picker" data-action="open-trip-picker">${esc(trip.title)} <span>▾</span></button><div class="scr-itin-duration">还没有行程</div></div>${state.editor ? '<button type="button" class="ed-add" data-action="edit-days">＋ 添加日期</button>' : ''}</div>`;
   const tagsHtml = day.tags.map((tag) => `<span>${esc(tag)}</span>`).join('');
 
   return `
@@ -69,7 +70,7 @@ export function renderItinerary() {
         <div class="scr-journal-tape"></div>
         <div class="scr-journal-surface">
           ${state.editor ? `<button type="button" class="ed-pencil" data-action="edit-overview" data-date="${esc(day.date)}" aria-label="编辑当天总览">${PENCIL}</button>` : ''}
-          <div class="scr-card-label">✦ DAY <span class="num">${day.dayLabel}</span> · <span class="num">${esc(day.date)}</span> · 周${weekdayOf(day.date, trip.year)}</div>
+          <div class="scr-card-label">✦ DAY <span class="num">${day.dayLabel}</span> · <span class="num">${esc(day.date)}</span> · 周${weekdayOf(day.date, yearOf(trip, day.date))}</div>
           <div class="scr-journal-title">${esc(day.title)}</div>
           <div class="scr-journal-summary">${esc(day.summary)}</div>
           <div class="scr-tags">${tagsHtml}</div>
