@@ -90,7 +90,8 @@ export function formatExpenseAmount(value) {
 export function buildExpenseSummary(definitions, travellers) {
   const expensesWithTotals = definitions.map((category) => {
     const details = category.details.map((detail) => {
-      const quantity = detail.quantity || 1;
+      // “/人”的条目按同行人数计，改人数时自动跟着变。
+      const quantity = detail.suffix === '/人' ? travellers : detail.quantity || 1;
       return Object.assign({}, detail, {
         amountLabel: detail.amount ? `${formatExpenseAmount(detail.amount)}${detail.suffix || ''}` : '',
         pending: !detail.amount,

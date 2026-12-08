@@ -3,6 +3,7 @@
 // 'overview' 指当天总览，before/after 是 { title, summary, tags }（全空记作 null）。
 // 'days' 指时间轴：{ city } 表示这一天存在，null 表示没有；删除时 before 另存整天内容 day，
 // 新增或改动时另记完整日期 on（YYYY-MM-DD）。一趟旅行的时间轴改动合成一项。
+// 花销不按天记：'expense' 的键是类别 id，值是 { name, items }；'travellers' 的键固定为 travellers，值是 { count }。
 // 同一类型的任意两项改动不会涉及同一天，所以可以单独勾选发布。
 
 import { yearOf } from '../store.js';
@@ -21,7 +22,9 @@ export const same = (a, b) => canon(a || null) === canon(b || null);
 
 // 早期草稿里只有住宿，没有 type 字段。
 export const typeOf = (change) => change.type || 'hotel';
-export const TYPE_NAMES = { hotel: '住宿', transport: '大交通', timeline: '今日安排', note: '便签', overview: '当天总览', days: '时间轴' };
+export const TYPE_NAMES = { hotel: '住宿', transport: '大交通', timeline: '今日安排', note: '便签', overview: '当天总览', days: '时间轴', expense: '花销', travellers: '同行人数' };
+// 这两类的键不是日期。
+export const isDated = (change) => !['expense', 'travellers'].includes(typeOf(change));
 
 // 新增积木时按这个顺序插入。
 const ORDER = ['transport', 'hotel', 'timeline', 'note'];
@@ -29,7 +32,14 @@ const ORDER = ['transport', 'hotel', 'timeline', 'note'];
 const dayOn = (raw, date) => (raw.days || []).find((item) => item.date === date) || null;
 const EMPTY_OVERVIEW = { title: '', summary: '', tags: [] };
 
+const categoryOn = (raw, id) => (raw.expenses || []).find((category) => category.id === id) || null;
+
 export function blockOn(raw, date, type) {
+  if (type === 'travellers') return { count: Math.max(1, Number(raw.travellerCount) || 1) };
+  if (type === 'expense') {
+    const category = categoryOn(raw, date);
+    return category ? { name: category.name, items: category.details || [] } : null;
+  }
   const day = dayOn(raw, date);
   if (!day) return null;
   if (type === 'days') return { city: day.city || '' };
@@ -41,6 +51,13 @@ export function blockOn(raw, date, type) {
 }
 
 function setBlock(raw, date, type, value) {
+  if (type === 'travellers') { raw.travellerCount = value.count; return; }
+  if (type === 'expense') {
+    let category = categoryOn(raw, date);
+    if (!category) (raw.expenses || (raw.expenses = [])).push(category = { id: date, name: value.name });
+    category.details = clone(value.items);
+    return;
+  }
   const day = dayOn(raw, date);
   if (!day) return;
   if (type === 'overview') { Object.assign(day, clone(value || EMPTY_OVERVIEW)); return; }
@@ -170,10 +187,28 @@ function describeDays(dates, change) {
   return `时间轴修改：${parts.filter(([n]) => n).map(([n, text]) => text(n)).join('、')}`;
 }
 
+// 花销删错了不容易发现，新增、修改、删除分开列。
+function describeExpense(keys, change) {
+  const entries = (side) => keys.flatMap((id) => ((change.dates[id][side] || {}).items || []).map((item) => ({ key: id + canon(item), name: item.title })));
+  const before = entries('before');
+  const after = entries('after');
+  const gone = before.filter((old) => !after.some((item) => item.key === old.key)).map((item) => item.name);
+  const fresh = after.filter((item) => !before.some((old) => old.key === item.key)).map((item) => item.name);
+  const parts = [
+    ['新增', fresh.filter((name) => !gone.includes(name))],
+    ['修改', fresh.filter((name) => gone.includes(name))],
+    ['删除', gone.filter((name) => !fresh.includes(name))]
+  ];
+  const categories = keys.map((id) => (change.dates[id].after || change.dates[id].before).name).join('、');
+  return `${categories}支出${parts.filter(([, list]) => list.length).map(([verb, list]) => `${verb}：${[...new Set(list)].join('、')}`).join('；')}`;
+}
+
 export function describe(change) {
   const dates = Object.keys(change.dates).sort();
   const type = typeOf(change);
   if (type === 'days') return describeDays(dates, change);
+  if (type === 'expense') return describeExpense(dates, change);
+  if (type === 'travellers') return `同行人数改为 ${change.dates.travellers.after.count} 人`;
   if (type === 'overview') return describeOverview(dates, change);
   return type === 'hotel' ? describeHotel(dates, change) : describeItems(dates, change);
 }

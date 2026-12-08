@@ -3,7 +3,7 @@ import { state } from '../state.js';
 import { trips, normalizeTrip } from '../store.js';
 import { esc, showToast } from '../ui/utils.js';
 import { getToken, setToken, clearToken, verifyToken, readJson, writeJson, uploadFile, explain } from './github.js';
-import { clone, addEdit, applyChanges, conflictDates, rebase, dropDates, describe, blockOn, same, typeOf, TYPE_NAMES } from './changes.js';
+import { clone, addEdit, applyChanges, conflictDates, rebase, dropDates, describe, blockOn, same, typeOf, isDated, TYPE_NAMES } from './changes.js';
 import { openSheet, choose } from './sheet.js';
 import { openStaySheet } from './stay.js';
 import { openLegSheet } from './leg.js';
@@ -11,6 +11,7 @@ import { openPlanSheet } from './plan.js';
 import { openNoteSheet } from './note.js';
 import { openOverviewSheet } from './overview.js';
 import { openDaysSheet } from './days.js';
+import { openExpenseSheet, openTravellersSheet } from './expense.js';
 
 // 暂存的草稿；以及防止页面意外关闭的自动备份。
 const DRAFT_KEY = 'wanderlazy-draft';
@@ -197,7 +198,7 @@ async function publishSelected(ids) {
       const dates = conflictDates(latest.data, change);
       // 记下线上的新内容：再点一次发布，就表示确认用本机版本替换。
       dates.forEach((date) => rebase(latest.data, change, date));
-      return dates.map((date) => `${date} 的${TYPE_NAMES[typeOf(change)]}`);
+      return dates.map((date) => (isDated(change) ? `${date} 的${TYPE_NAMES[typeOf(change)]}` : typeOf(change) === 'expense' ? `${change.dates[date].after.name}支出` : TYPE_NAMES.travellers));
     });
     published[file] = latest.data;
     if (clashes.length) {
@@ -205,7 +206,7 @@ async function publishSelected(ids) {
       throw new Error(`${clashes.join('、')}在别处改过。再点一次发布会用你的版本替换；不想替换就取消勾选。`);
     }
     const planned = applyChanges(clone(latest.data), selected);
-    const missing = selected.filter((change) => typeOf(change) !== 'days')
+    const missing = selected.filter((change) => typeOf(change) !== 'days' && isDated(change))
       .flatMap((change) => Object.keys(change.dates).filter((date) => change.dates[date].after && !planned.days.some((day) => day.date === date)));
     if (missing.length) throw new Error(`${[...new Set(missing)].join('、')} 还没发布到时间轴上，请和“时间轴”那一项一起勾选。`);
     const next = applyChanges(clone(latest.data), await uploadImages(selected));
@@ -247,6 +248,19 @@ function openPublish() {
 }
 
 function handle(action, target) {
+  if (action === 'edit-expense' || action === 'edit-travellers') {
+    const file = names[state.tripIndex];
+    const raw = applyChanges(clone(published[file]), changes.filter((change) => change.file === file));
+    const commit = (type) => (edits) => {
+      changes = addEdit(changes, file, type, edits, published[file]);
+      store(WORKING_KEY, changes);
+      show(true);
+    };
+    const { id, index } = target.dataset;
+    if (action === 'edit-travellers') openTravellersSheet(raw, commit('travellers'));
+    else openExpenseSheet(raw, id, index === undefined ? -1 : Number(index), commit('expense'));
+    return;
+  }
   if (action === 'edit-days') {
     const file = names[state.tripIndex];
     const raw = applyChanges(clone(published[file]), changes.filter((change) => change.file === file));
