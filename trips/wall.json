@@ -2,13 +2,13 @@
   "photos": [
     {
       "id": "p-australia",
-      "src": "assets/photos/australia-sydney-opera-house-harbour-bridge.jpg",
+      "src": "assets/photos/australia-sydney-opera-house-harbour-bridge.webp",
       "date": "2026-09-25",
       "place": ""
     },
     {
       "id": "p-northwest",
-      "src": "assets/photos/china-graduation-trip-cover.jpg",
+      "src": "assets/photos/china-graduation-trip-cover.webp",
       "date": "2025-06-05",
       "place": ""
     }

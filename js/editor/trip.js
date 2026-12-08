@@ -86,7 +86,9 @@ export function openTripSheet({ raw, published, template, removable }, actions) 
 
   const plan = () => {
     const range = start.value && end.value ? rangeBetween(start.value, end.value) : null;
-    return { range, removed: range ? dates.filter((iso) => !range.includes(iso)) : [] };
+    // 数据按“月.日”记天：月日还在范围里就是同一天，只是年份可能变了。
+    const keys = range && range.map(keyOf);
+    return { range, removed: range ? dates.filter((iso) => !keys.includes(keyOf(iso))) : [] };
   };
   const refresh = () => {
     confirmed = false;
@@ -104,9 +106,6 @@ export function openTripSheet({ raw, published, template, removable }, actions) 
     const { range, removed } = plan();
     if (!range) { error.textContent = start.value && end.value ? '请检查起止日期。' : '请选好起止日期。'; return; }
     if (photo.busy) { error.textContent = '图片还在处理，稍等一下。'; return; }
-    // 数据按“月.日”记天，同一个月日换了年份会和原来的内容对不上。
-    const goneKeys = removed.map(keyOf);
-    if (range.some((iso) => !current.has(iso) && goneKeys.includes(keyOf(iso)))) { error.textContent = '年份和原来不一致，请检查起止日期。'; return; }
     if (removed.length && !confirmed) {
       error.textContent = `将删除 ${removed.length} 天，这些天的交通、住宿、安排和便签会一起删掉。再点一次确认。`;
       done.textContent = '确认删除并完成';
@@ -128,7 +127,11 @@ export function openTripSheet({ raw, published, template, removable }, actions) 
     const days = {};
     removed.forEach((iso) => { days[keyOf(iso)] = null; });
     range.filter((iso) => !current.has(iso)).forEach((iso) => {
-      days[keyOf(iso)] = { city: online.has(iso) ? online.get(iso) : info.cities[0] || '', on: iso };
+      const key = keyOf(iso);
+      const sameDay = (map) => [...map.keys()].find((other) => keyOf(other) === key);
+      const from = sameDay(current) ? current : online;
+      const old = sameDay(from);
+      days[key] = { city: old ? from.get(old) : info.cities[0] || '', on: iso };
     });
     actions.save({ info: same(info, old) ? null : info, days });
   });

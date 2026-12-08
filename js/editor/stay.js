@@ -28,7 +28,7 @@ export function openStaySheet(raw, date, onSave) {
 
   const { form, close } = openSheet(stay ? '编辑住宿' : '添加住宿', `
     <label>名称<input name="name" value="${esc(stay ? stay.hotel.name : '')}" autocomplete="off"></label>
-    <label>地址（留空显示“待定”）<input name="address" value="${esc(stay ? stay.hotel.address : '')}" autocomplete="off"></label>
+    <label>地址<input name="address" value="${esc(stay ? stay.hotel.address : '')}" placeholder="留空显示“待定”" autocomplete="off"></label>
     <label>入住<select name="checkIn">${nights.map((_, i) => option(i, start)).join('')}</select></label>
     <label>离店<select name="checkOut">${checkOutOptions(start, end)}</select></label>
     <p class="ed-info" data-info></p>

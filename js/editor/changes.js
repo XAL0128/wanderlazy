@@ -1,7 +1,7 @@
 // 改动记录。一项改动 = { id, file, type, dates: { '09.29': { before, after } } }，
 // type 是积木类型（'hotel' / 'transport' / 'timeline' / 'note'），before/after 是当天的该积木或 null；
 // 'overview' 指当天总览，before/after 是 { title, summary, tags }（全空记作 null）。
-// 'days' 指时间轴：{ city } 表示这一天存在，null 表示没有；删除时 before 另存整天内容 day，
+// 'days' 指时间轴：{ city, year } 表示这一天存在，null 表示没有；删除时 before 另存整天内容 day，
 // 新增或改动时另记完整日期 on（YYYY-MM-DD）。一趟旅行的时间轴改动合成一项。
 // 花销不按天记：'expense' 的键是类别 id，值是 { name, items }；'travellers' 的键固定为 travellers，值是 { count }。
 // 'checklist' 的键是随行清单 id，值是 { name, note, items }，null 表示没有这个清单。
@@ -63,7 +63,7 @@ export function blockOn(raw, date, type) {
   }
   const day = dayOn(raw, date);
   if (!day) return null;
-  if (type === 'days') return { city: day.city || '' };
+  if (type === 'days') return { city: day.city || '', year: yearOf(raw, day.date) };
   if (type === 'overview') {
     const { title = '', summary = '', tags = [] } = day;
     return title || summary || tags.length ? { title, summary, tags } : null;
@@ -114,7 +114,10 @@ function applyDays(raw, changes) {
   changes.forEach((change) => Object.entries(change.dates).forEach(([date, { after, on }]) => {
     const at = entries.findIndex((entry) => entry.day.date === date);
     if (!after) { if (at >= 0) entries.splice(at, 1); }
-    else if (at >= 0) entries[at].day.city = after.city;
+    else if (at >= 0) {
+      entries[at].day.city = after.city;
+      if (on) entries[at].on = on;
+    }
     else entries.push({ on, day: { date, city: after.city, title: '', summary: '', tags: [], blocks: [] } });
   }));
   entries.sort((a, b) => a.on.localeCompare(b.on));
@@ -151,8 +154,8 @@ export function addEdit(changes, file, type, edits, published) {
     let after = value;
     const extra = {};
     if (type === 'days') {
-      if (value) { after = { city: value.city }; extra.on = value.on; }
-      if (before) before = value ? { city: before.city } : { city: before.city, day: before.day || clone(dayOn(published, date)) };
+      if (value) { after = { city: value.city, year: Number(value.on.slice(0, 4)) }; extra.on = value.on; }
+      if (before) before = value ? { city: before.city, year: before.year } : { city: before.city, year: before.year, day: before.day || clone(dayOn(published, date)) };
     }
     dates[date] = { before, after, ...extra };
   });
@@ -160,6 +163,14 @@ export function addEdit(changes, file, type, edits, published) {
   const rest = changes.filter((change) => !overlaps(change));
   if (Object.keys(dates).length) rest.push({ id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`, file, type, dates });
   return rest;
+}
+
+// 早先暂存的时间轴改动没记年份，按线上数据补齐。
+export function fillYears(raw, change) {
+  Object.entries(change.dates).forEach(([date, { before, after, on }]) => {
+    const year = on ? Number(on.slice(0, 4)) : yearOf(raw, date);
+    [before, after].forEach((side) => { if (side && side.year === undefined) side.year = year; });
+  });
 }
 
 // 线上内容既不是改动前、也不是改动后：说明别处改过。
@@ -173,7 +184,7 @@ export function conflictDates(raw, change) {
       return Boolean(day && !(before && same(day, before.day)));
     }
     const now = blockOn(raw, date, type);
-    const old = type === 'days' && before ? { city: before.city } : before;
+    const old = type === 'days' && before ? { city: before.city, year: before.year } : before;
     return !same(now, old) && !same(now, after);
   });
 }
@@ -229,7 +240,8 @@ function describeDays(dates, change) {
   const parts = [
     [count((v) => !v.before && v.after), (n) => `新增 ${n} 天`],
     [count((v) => v.before && !v.after), (n) => `删除 ${n} 天`],
-    [count((v) => v.before && v.after), (n) => `改 ${n} 天城市`]
+    [count((v) => v.before && v.after && v.before.city !== v.after.city), (n) => `改 ${n} 天城市`],
+    [count((v) => v.before && v.after && v.before.year !== v.after.year), (n) => `改 ${n} 天年份`]
   ];
   return `时间轴修改：${parts.filter(([n]) => n).map(([n, text]) => text(n)).join('、')}`;
 }

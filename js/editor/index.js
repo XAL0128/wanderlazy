@@ -3,7 +3,7 @@ import { state } from '../state.js';
 import { trips, wall, normalizeTrip, startKey } from '../store.js';
 import { esc, showToast } from '../ui/utils.js';
 import { getToken, setToken, clearToken, verifyToken, readJson, writeJson, deleteFile, uploadFile, explain } from './github.js';
-import { clone, addEdit, applyChanges, conflictDates, rebase, dropDates, describe, blockOn, same, typeOf, isDated, isWholeTrip, foldEdit, TYPE_NAMES } from './changes.js';
+import { clone, addEdit, applyChanges, conflictDates, rebase, dropDates, describe, blockOn, same, typeOf, isDated, isWholeTrip, foldEdit, fillYears, TYPE_NAMES } from './changes.js';
 import { openImages, pack, unpack, sweep } from './drafts.js';
 import { openSheet, choose } from './sheet.js';
 import { openStaySheet } from './stay.js';
@@ -101,6 +101,7 @@ function prune(list) {
     if (typeOf(change) === 'newtrip') return !raw;
     if (!raw) return false;
     if (typeOf(change) === 'removetrip') return true;
+    if (typeOf(change) === 'days') fillYears(raw, change);
     Object.keys(change.dates).forEach((date) => { if (same(blockOn(raw, date, typeOf(change)), change.dates[date].after)) delete change.dates[date]; });
     return Object.keys(change.dates).length > 0;
   });
@@ -253,13 +254,13 @@ async function publishNewTrip(change) {
   const trip = ready.dates.trip.after;
   const existing = await readIfExists(path);
   await writeJson(path, trip, existing ? existing.sha : undefined, message);
-  published[change.file] = trip;
   await updateIndex((list) => {
     const next = list.filter((name) => name !== change.file);
     const at = next.findIndex((name) => published[name] && startKey(published[name]) < startKey(trip));
     next.splice(at < 0 ? next.length : at, 0, change.file);
     return next;
   }, message);
+  published[change.file] = trip;
   finish([change]);
 }
 

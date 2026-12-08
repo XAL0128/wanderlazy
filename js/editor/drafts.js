@@ -1,6 +1,7 @@
 // 草稿的存取。改动记录放 localStorage；里面的图片太大，另存到 IndexedDB，记录里只留 "idb:编号"。
 const STORE = 'images';
 const refs = new Map(); // 图片内容 → 编号
+const stored = new Set(); // 确认在库里的编号
 let db = null;
 
 const done = (request) => new Promise((resolve, reject) => {
@@ -32,9 +33,11 @@ function refOf(data) {
 export function pack(value) {
   return JSON.stringify(value, (_, item) => {
     if (!db || typeof item !== 'string' || !item.startsWith('data:image/')) return item;
-    const isNew = !refs.has(item);
     const ref = refOf(item);
-    if (isNew) store('readwrite').put(item, ref);
+    if (!stored.has(ref)) {
+      stored.add(ref);
+      store('readwrite').put(item, ref).onerror = () => stored.delete(ref);
+    }
     return ref;
   });
 }
@@ -44,7 +47,7 @@ export async function unpack(text) {
   const found = new Map();
   for (const ref of wanted) {
     const data = db ? await done(store('readonly').get(ref)) : null;
-    if (data) { found.set(ref, data); refs.set(data, ref); }
+    if (data) { found.set(ref, data); refs.set(data, ref); stored.add(ref); }
   }
   try { return JSON.parse(text, (_, item) => (found.has(item) ? found.get(item) : item)); }
   catch (_) { return null; }
@@ -55,5 +58,8 @@ export async function sweep(...texts) {
   if (!db) return;
   const used = texts.join('');
   const keys = await done(store('readonly').getAllKeys());
-  keys.filter((key) => !used.includes(key)).forEach((key) => store('readwrite').delete(key));
+  keys.filter((key) => !used.includes(key)).forEach((key) => {
+    stored.delete(key);
+    store('readwrite').delete(key);
+  });
 }

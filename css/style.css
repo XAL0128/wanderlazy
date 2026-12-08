@@ -75,7 +75,7 @@ body {
   .app-shell { min-height: calc(100vh - 56px); box-shadow: 0 24px 60px rgba(30, 20, 8, .28); }
 }
 
-button, .tl-film-card, .stamp-interactive, .scr-daystub, .spend-card, .scr-guide-card,
+button, .tl-film-card, .stamp-interactive, .scr-daystub, .spend-card,
 .scr-trip-picker, .scr-rail-arrow, .scr-modal-option, .scr-modal-confirm, .scr-links button {
   font-family: inherit;
 }
@@ -233,7 +233,6 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .comp-folder-body { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); padding: 24px 30px 25px; gap: 32px; }
 .comp-folder-body h2 { font-size: 11px; font-weight: 400; margin: 0 0 17px; text-align: left; color: var(--muted); }
 .comp-folder-body h2 > span { border: 1px solid #a9822f55; padding: 3px 7px; color: var(--folder-color); margin-right: 5px; }
-.comp-reference { border-left: 1px solid #a9822f35; padding-left: 30px; min-width: 0; }
 .comp-check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; padding: 11px 0; }
 .comp-check + .comp-check { border-top: 1px dashed #a9822f30; margin-top: 5px; }
 .comp-check input { appearance: none; -webkit-appearance: none; flex: 0 0 17px; height: 17px; border: 1px solid #8a7958; border-radius: 2px; margin: 2px 0 0; background: transparent; display: grid; place-content: center; cursor: pointer; }
@@ -260,31 +259,10 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .comp-major-transport p { margin-top: 0; }
 .comp-major-transport p b { display: inline; font-size: 12px; font-weight: 700; }
 .comp-info-hotel { all: unset; box-sizing: border-box; display: block; width: 100%; color: var(--ink); text-align: left; }
-.comp-city-tabs { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 10px; }
-.comp-city-tabs button { border: 0; background: transparent; color: var(--muted); font-size: 11px; padding: 6px 9px; cursor: pointer; border-radius: 2px; }
-.comp-city-tabs button[aria-pressed="true"] { background: var(--folder-color); color: #fff9ed; }
-.comp-hotel-card { display: block; width: 100%; padding: 14px 17px; border: 1px solid #a9822f45; border-left: 2px solid var(--folder-color); text-align: left; background: #fffaf0; color: var(--ink); }
-.comp-hotel-date { display: block; font-size: 10px; color: var(--muted); margin-bottom: 8px; }
-.comp-hotel-card b { display: block; font-size: 17px; line-height: 1.3; font-weight: 700; overflow-wrap: anywhere; }
-.comp-hotel-address { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; line-height: 1.6; color: var(--muted); margin-top: 8px; overflow-wrap: anywhere; }
-.comp-hotel-address img { margin-top: 3px; }
-.comp-copy-hint { margin: 7px 0 0; color: var(--muted); font-size: 10px; }
-.comp-pending { margin: 13px 0 0; font-size: 11px; line-height: 1.7; color: var(--muted); }
-.comp-pending b { color: #974438; font-weight: 400; padding-right: 8px; }
-.comp-notes { display: grid; gap: 14px; }
-.comp-notes b { font-size: 14px; font-weight: 400; }
-.comp-notes p, .comp-note { font-size: 12px; color: var(--muted); line-height: 1.8; margin: 5px 0 0; }
-.comp-note { margin-top: 16px; }
-.comp-travel-day { width: 100%; display: grid; grid-template-columns: 35px 1fr 12px; gap: 12px; align-items: start; padding: 12px 0; border: 0; border-bottom: 1px dashed #a9822f45; background: transparent; color: var(--ink); text-align: left; cursor: pointer; }
-.comp-travel-day:first-child { padding-top: 0; }
-.comp-travel-day > span:first-child { color: var(--folder-color); font-size: 12px; padding-top: 2px; }
-.comp-travel-day b { font-size: 14px; font-weight: 400; }
-.comp-travel-day small { display: block; color: var(--muted); font-size: 11px; line-height: 1.8; margin-top: 5px; }
 .comp-footnote { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 11px; line-height: 1.8; margin: 24px 0 0; }
 .comp-footnote span { font-size: 10px; }
 @media (hover: hover) and (pointer: fine) {
   .comp-folder summary:hover { background: #fffaf050; }
-  .comp-travel-day:hover b { color: var(--forest); }
 }
 @media (max-width: 860px) {
   .comp-page .scr-itin-head { margin-bottom: 25px; }
@@ -308,9 +286,6 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   .comp-list-body { gap: 0; }
   .comp-info-body { padding: 18px 20px 22px; }
   .comp-folder-body h2 { margin-bottom: 12px; }
-  .comp-reference { border-left: 0; border-top: 1px dashed #a9822f45; padding: 20px 0 0; }
-  .comp-city-tabs button { padding: 7px 10px; }
-  .comp-hotel-card b { font-size: 16px; }
   .comp-footnote { display: block; text-align: center; }
   .comp-footnote span { display: block; margin-top: 5px; }
 }
@@ -368,21 +343,6 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
   .spend-toggle:hover { color: var(--red); }
 }
 
-/* ===== Guide ===== */
-.scr-guide-grid { display: grid; grid-template-columns: repeat(3, 1fr); align-items: start; gap: 20px; }
-.scr-guide-card { all: unset; box-sizing: border-box; position: relative; display: block; width: 100%; background: var(--card); padding: 22px 18px 20px; box-shadow: 0 10px 22px rgba(43,27,14,.16); transform: rotate(var(--r, -1.5deg)); text-align: center; cursor: pointer; }
-.scr-guide-pin { position: absolute; top: -8px; left: 50%; margin-left: -8px; width: 16px; height: 16px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e6786a, #a8342a); box-shadow: 0 3px 5px rgba(0,0,0,.3); }
-.scr-guide-icon { width: 40px; height: 40px; margin: 0 auto 8px; }
-.scr-guide-title { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
-.scr-guide-sub { font-size: 12px; color: var(--muted); line-height: 1.6; }
-.scr-guide-details { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--gold); text-align: left; }
-.scr-guide-detail-row { display: flex; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--muted); line-height: 1.5; }
-.scr-guide-detail-row span:first-child { color: var(--red); flex: none; }
-@media (hover: hover) and (pointer: fine) {
-  .scr-guide-card { transition: transform .18s ease, box-shadow .18s ease; }
-  .scr-guide-card:hover { box-shadow: 0 16px 30px rgba(43,27,14,.22); }
-}
-
 /* ===== Modals ===== */
 .scr-modal-overlay { position: fixed; inset: 0; z-index: 100; display: flex; align-items: center; justify-content: center; background: rgba(43,27,14,.45); padding: 24px; }
 .scr-modal-card { position: relative; width: 100%; max-width: 320px; background: var(--card); padding: 30px 24px 24px; box-shadow: 0 20px 40px rgba(43,27,14,.3); transform: rotate(-1deg); text-align: center; }
@@ -427,8 +387,6 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
   .spend-master { padding: 20px 22px 22px; }
   .spend-card { width: 96%; padding: 14px 16px 14px 26px; }
-
-  .scr-guide-grid { grid-template-columns: 1fr; gap: 24px; }
 }
 
 /* ===== Editor（只在编辑模式出现） ===== */

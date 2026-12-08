@@ -51,7 +51,7 @@ GitHub Pages 让浏览器缓存文件约 10 分钟。**改过 `js/` 或 `css/` �
 - `暂存` 写草稿（`wanderlazy-draft`）；未暂存的改动另有自动备份（`wanderlazy-working`），意外关闭后可找回。
 - 今日安排按所在的 Day 编辑，弹窗没有日期项；新增或改了时间后自动排序（钟点按先后，“上午”“下午”等按大致时段，认不出的排最后）。备注框（`richbox.js`，和便签内容共用）是 `contenteditable`，用 `readRich` 读回成带记号的纯文字，没改过就保留原字符串。
 - **足迹页是源头**：起止日期和城市在旅行弹窗（`trip.js`）里定，行程页跟着走。行程页的时间轴弹窗（`days.js`）只改每天的城市，点输入框时列出旅行的 `cities` 供选择。
-- 起止日期决定有哪些天（连续，最多 365 天），DAY 编号按顺序自动算（数据里的 `number` 字段不再使用）。新增的天默认第一个城市。改动类型 `days` 按天记录存在与否和城市，一趟旅行合成一项；应用时先于其他改动，并重算 `year`、`startDate`、`endDate`。删掉的天，其未发布改动一起丢弃；只发布依赖新日期的内容会被拦下。数据仍只记“月.日”，比 `startDate` 靠前的算下一年（`yearOf`）。改起止日期时内容跟着日期走，不整体平移。
+- 起止日期决定有哪些天（连续，最多 365 天），DAY 编号按顺序自动算（数据里的 `number` 字段不再使用）。新增的天默认第一个城市。改动类型 `days` 按天记录存在与否和城市，一趟旅行合成一项；应用时先于其他改动，并重算 `year`、`startDate`、`endDate`。删掉的天，其未发布改动一起丢弃；只发布依赖新日期的内容会被拦下。数据仍只记“月.日”，比 `startDate` 靠前的算下一年（`yearOf`）。改起止日期时内容跟着“月.日”走，不整体平移；只改年份时内容保留。
 - 花销改动不按天记：`expense` 以类别 id 为键，`travellers` 记同行人数。`suffix` 为 `/人` 的条目合计一律按当前 `travellerCount` 计算（不看 `quantity`）。五个类别固定。
 - 旅行信息改动类型 `info`（名称、国家、城市、路线、封面）；改了城市时 `route` 按填写顺序重新生成。新建 / 删除旅行是 `newtrip` / `removetrip`：没发布的新旅行，后续编辑直接并进这一项；发布时先写旅行文件再写 `index.json`，删除则反过来。新旅行的花销类别和随行清单沿用最近一趟。至少保留一趟旅行。
 - 胶片墙（`wall.js`）改动类型 `photo`，`file` 固定为 `wall`。JPG 带 EXIF 拍摄日期时自动填入。
@@ -65,11 +65,11 @@ GitHub Pages 让浏览器缓存文件约 10 分钟。**改过 `js/` 或 `css/` �
 
 ## 样式约定（`css/style.css`）
 
-CSS 按页面分区，用注释隔开（直接搜 `/* ===== */` 能跳到对应区块）：`Nav` → `Footprints` → `Shared: page head / trip picker` → `Itinerary` → `Spending` → `Guide` → `Modals` → `Mobile`（移动端断点 `max-width: 860px` 统一放在最后，不要把移动端样式散落着写在各个分区里）。
+CSS 按页面分区，用注释隔开（直接搜 `/* ===== */` 能跳到对应区块）：`Nav` → `Footprints` → `Shared: page head / trip picker` → `Itinerary` → `随行` → `Spending` → `Modals` → `Mobile` → `Editor`（页面的移动端断点 `max-width: 860px` 统一放在 `Mobile`；编辑模式的样式连同它的移动端覆盖放在最后的 `Editor`，覆盖写在 `Mobile` 里会被它盖掉）。随行页样式以 `comp-*` 开头。
 
 ### 命名
 
-class 名前缀基本对应所在页面：`scr-*`（大部分共享/行程页）、`fw-*` / `tl-*`（足迹页胶片墙/时间轴）、`spend-*`（花销页）、`scr-guide-*`（攻略页）。新加页面/模块时延续这个前缀习惯，方便一眼看出样式属于哪个模块。
+class 名前缀基本对应所在页面：`scr-*`（大部分共享/行程页）、`fw-*` / `tl-*`（足迹页胶片墙/时间轴）、`spend-*`（花销页）、`comp-*`（随行页）、`ed-*`（编辑模式）。新加页面/模块时延续这个前缀习惯，方便一眼看出样式属于哪个模块。
 
 ### 关键 CSS 变量（定义在 `:root`）
 
@@ -82,7 +82,7 @@ class 名前缀基本对应所在页面：`scr-*`（大部分共享/行程页）
 ### 已知的坑（踩过的都在这）
 
 - **`all: unset` 的自定义 `<button>` 不会自动撑满容器宽度** —— 这是表单控件的固有行为，不是 `all: unset` 的锅。凡是用 `all: unset` 重置过的按钮类组件（`.scr-daystub`、`.spend-card`、`.tl-film-card` 等），只要想让它占满父容器宽度，必须显式写 `width: 100%`，不能指望默认行为。
-- **CSS Grid 默认 `align-items: stretch`**：一个 grid item 内容变长（比如攻略卡片展开），同一行的其它 item 会被拉伸到同样高度。凡是「卡片展开不应该影响其它卡片高度」的 grid 布局，要显式加 `align-items: start`。
+- **CSS Grid 默认 `align-items: stretch`**：一个 grid item 内容变长（比如卡片展开），同一行的其它 item 会被拉伸到同样高度。凡是「卡片展开不应该影响其它卡片高度」的 grid 布局，要显式加 `align-items: start`。
 - **`clip-path` 会裁掉所有子元素的渲染，包括绝对定位、超出边界的子元素**：比如行程总览卡左上角的绿色胶带（`.scr-journal-tape`）如果和撕边裁剪用在同一个元素上，胶带会被一起裁掉。正确做法是拆成两层——外层普通 `<div>` 放胶带（不裁剪），内层 `.scr-journal-surface` 单独套 `clip-path`。
 - **撕边 clip-path 用规律的正弦波会显得像印花，不像真实撕痕**：现在 `.scr-journal-surface, .scr-hotel, .scr-timeline-card, .scr-sticky` 共用的 `clip-path: url(#wave-clip)` 是 `index.html` 里一段内联 `<svg><clipPath clipPathUnits="objectBoundingBox">` 定义的平滑贝塞尔曲线（只在上下两边起伏，左右保持直边），用的是 SVG `path`，不是 CSS `polygon()` 折线。如果以后要调整撕边形状，改 `index.html` 里那段 `<path d="...">`，别退回去用大量点位的 `polygon()`，密集点位在放大看时会有很明显的机械重复感。
 - **绝对定位元素会被父级 flex 布局的 `align-items: center` 忽略**：`position: absolute` 的子元素脱离了正常文档流，不参与 flex 对齐计算，需要垂直居中的话要手动 `top: 50%; transform: translateY(-50%);`。
