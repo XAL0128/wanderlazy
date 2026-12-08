@@ -9,6 +9,7 @@ import { openStaySheet } from './stay.js';
 import { openLegSheet } from './leg.js';
 import { openPlanSheet } from './plan.js';
 import { openNoteSheet } from './note.js';
+import { openOverviewSheet } from './overview.js';
 
 // 暂存的草稿；以及防止页面意外关闭的自动备份。
 const DRAFT_KEY = 'wanderlazy-draft';
@@ -239,7 +240,7 @@ function openPublish() {
 
 function handle(action, target) {
   const sheets = { 'edit-leg': [openLegSheet, 'transport'], 'edit-plan': [openPlanSheet, 'timeline'], 'edit-note': [openNoteSheet, 'note'] };
-  if (action === 'edit-stay' || sheets[action]) {
+  if (action === 'edit-stay' || action === 'edit-overview' || sheets[action]) {
     const file = names[state.tripIndex];
     const raw = applyChanges(clone(published[file]), changes.filter((change) => change.file === file));
     const commit = (type) => (edits) => {
@@ -249,6 +250,7 @@ function handle(action, target) {
     };
     const { date, index } = target.dataset;
     if (action === 'edit-stay') openStaySheet(raw, date, commit('hotel'));
+    else if (action === 'edit-overview') openOverviewSheet(raw, date, commit('overview'));
     else {
       const [open, type] = sheets[action];
       open(raw, date, index === undefined ? -1 : Number(index), commit(type));

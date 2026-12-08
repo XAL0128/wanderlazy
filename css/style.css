@@ -172,7 +172,7 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .scr-journal-surface { background: var(--card); padding: 28px 32px 30px; box-shadow: 0 12px 26px rgba(43,27,14,.16); }
 .scr-journal-tape { position: absolute; top: -12px; left: 40px; width: 90px; height: 28px; background: var(--teal); opacity: .85; transform: rotate(-5deg); z-index: 1; }
 .scr-journal-title { font-size: 26px; font-weight: 700; margin: 0 0 12px; }
-.scr-journal-summary { font-size: 15px; line-height: 1.75; margin-bottom: 14px; }
+.scr-journal-summary { font-size: 15px; line-height: 1.75; margin-bottom: 14px; white-space: pre-line; }
 .scr-tags { display: flex; gap: 8px; flex-wrap: wrap; }
 .scr-tags span { border: 1.5px dashed var(--gold); border-radius: 999px; padding: 4px 12px; font-size: 11px; color: var(--muted); }
 
@@ -463,6 +463,9 @@ button:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 .ed-image img { max-width: 55%; max-height: 120px; }
 .ed-sheet .ed-image button { color: var(--forest); padding: 6px 8px; }
 .ed-sheet .ed-image .ed-danger { color: var(--red); padding-left: 8px; }
+.scr-journal-surface { position: relative; }
+.ed-sheet textarea { display: block; width: 100%; margin-top: 4px; padding: 8px 10px; border: 1px dashed var(--gold); border-radius: 0; background: transparent; color: var(--ink); font: inherit; font-size: 16px; line-height: 1.7; resize: vertical; outline: none; }
+.ed-sheet textarea:focus { border-style: solid; }
 .ed-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
 .ed-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 120; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(43,27,14,.45); }
 .ed-sheet { position: relative; width: 100%; max-width: 420px; max-height: 100%; overflow-y: auto; background: var(--card); color: var(--ink); padding: 28px 22px 20px; box-shadow: 0 20px 40px rgba(43,27,14,.3); outline: none; }

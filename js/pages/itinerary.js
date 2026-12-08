@@ -1,5 +1,6 @@
 import { state, root } from '../state.js';
 import { currentTrip, weekdayOf } from '../store.js';
+import { PENCIL } from '../ui/pencil.js';
 import { esc } from '../ui/utils.js';
 import { renderBlocks } from '../blocks/index.js';
 
@@ -67,6 +68,7 @@ export function renderItinerary() {
       <div class="scr-journal">
         <div class="scr-journal-tape"></div>
         <div class="scr-journal-surface">
+          ${state.editor ? `<button type="button" class="ed-pencil" data-action="edit-overview" data-date="${esc(day.date)}" aria-label="编辑当天总览">${PENCIL}</button>` : ''}
           <div class="scr-card-label">✦ DAY <span class="num">${day.dayLabel}</span> · <span class="num">${esc(day.date)}</span> · 周${weekdayOf(day.date, trip.year)}</div>
           <div class="scr-journal-title">${esc(day.title)}</div>
           <div class="scr-journal-summary">${esc(day.summary)}</div>
